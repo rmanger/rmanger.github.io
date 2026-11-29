@@ -52,3 +52,5 @@ body { padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
 .link { background: none; color: #14532d; text-decoration: underline; padding: 10px; }
 #connect a { color: #14532d; }
 #school-tools { text-align: center; margin: 0; }
+#legal { text-align: center; font-size: .85rem; margin: 12px 16px; }
+#legal a { color: #14532d; display: inline-block; padding: 8px 4px; }

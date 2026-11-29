@@ -21,6 +21,10 @@ need to trust them:
 Using a Google account **only for the BBQ**, with no other files or personal
 email, limits what could be affected.
 
+Read the shared app's
+[Privacy Policy](https://rmanger.github.io/bbq-checkout/app/privacy.html) and
+[Terms of Service](https://rmanger.github.io/bbq-checkout/app/terms.html).
+
 ## Set up your school
 
 **Start here: https://rmanger.github.io/bbq-checkout/app/setup.html**

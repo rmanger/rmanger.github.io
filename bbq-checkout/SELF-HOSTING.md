@@ -63,6 +63,12 @@ In your copy of `bbq-checkout/app/config.js`, replace **both** values:
 `appOrigin` is the same address you authorised in step 3. Commit the change.
 If you leave another host's address there, the app says it isn't set up.
 
+**Replace the legal pages too.** `app/privacy.html` and `app/terms.html`
+describe the original site and its owner. Before publishing your copy, rewrite
+them with your own web address, contact details and practices (and the law that
+applies to you). In Google Auth Platform > **Branding**, add your app's home
+page and the links to your two pages.
+
 ## 5. Connect your sheet
 Open **your own** setup page:
 `https://YOUR-USERNAME.github.io/bbq-checkout/app/setup.html`
@@ -107,6 +113,15 @@ rmanger.github.io, `appOrigin` is already filled in, so add the client ID. Then
 set up your own school on the setup page and do all the phone tests before
 inviting others. To use these files for another shared site, also change the
 links in `README.md` and `app/setup.html`.
+
+**Legal pages and Google branding:** in Google Auth Platform > **Branding**, set:
+
+- Home page: https://rmanger.github.io/bbq-checkout/app/
+- Privacy policy: https://rmanger.github.io/bbq-checkout/app/privacy.html
+- Terms of service: https://rmanger.github.io/bbq-checkout/app/terms.html
+- Authorised domain: `rmanger.github.io`
+
+Update both pages whenever the app's data handling changes.
 
 **Your responsibilities**
 - Every school depends on your Google project and client ID. Don't delete them.
