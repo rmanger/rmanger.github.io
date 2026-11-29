@@ -39,6 +39,7 @@
     <button type="button" id="connect-cancel" class="link" hidden>Cancel</button>
     <p id="connect-help"><a href="setup.html">Organising a BBQ? Set up your group</a></p>
   </section>
+  <p id="editing" role="status" hidden></p>
   <section id="auth" hidden>
     <h2 id="auth-title"></h2>
     <p id="auth-text"></p>
@@ -54,12 +55,24 @@
   <footer>
     <p id="no-payments">For calculation only. Not connected to payments.</p>
     <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>
-    <p id="unsent" hidden></p>
+    <div class="subline">
+      <button type="button" id="show-past" class="link" hidden>Previous orders</button>
+      <p id="unsent" hidden></p>
+    </div>
     <div class="actions">
       <button id="clear" type="button" disabled>Clear</button>
       <button id="finish" type="button" disabled>Finish</button>
     </div>
   </footer>
+  <section id="past" aria-labelledby="past-title" hidden>
+    <div class="past-top">
+      <h2 id="past-title">Previous orders</h2>
+      <button type="button" id="past-close" class="primary">Close</button>
+    </div>
+    <p>Orders finished on this phone, newest first. Editing one adds the change to the sheet without altering the earlier record.</p>
+    <p id="past-empty" hidden>No previous orders yet.</p>
+    <ul id="past-list"></ul>
+  </section>
   <script src="config.js"></script>
   <script src="school.js"></script>
   <script src="app.js"></script>

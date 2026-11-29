@@ -79,6 +79,11 @@ while the app is open.
 
 ## At the stall
 - Tap items, then **Finish** once paid. **Clear** doesn't count the order.
+- **Finished too early?** Tap **Previous orders**, then **Edit**, on the phone
+  that took the order. The sheet keeps the earlier record and adds the edit,
+  marked `Yes` under `edit`, with the order it changes under `edit of order`.
+  Only the difference is added, so totals stay correct. If your script was set
+  up before editing was added, update it first (see the setup page).
 - Collect and check money or tokens separately from the app.
 - Price changes arrive automatically on open, signed-in phones that are online.
   New prices received during an order apply once it's finished or cleared.

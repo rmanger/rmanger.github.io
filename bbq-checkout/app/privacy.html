@@ -59,7 +59,7 @@
 
   <h2>What your group's Google account keeps</h2>
   <ul>
-    <li><b>Sales:</b> an order ID, the time, the email of the account that sent the sale, items, quantities, prices and totals (in money or tokens). Don't put personal information in item names.</li>
+    <li><b>Sales:</b> an order ID, the time, the email of the account that sent the sale, items, quantities, prices and totals (in money or tokens). An edit to an order is added as a new record with the same kinds of details, showing the difference and which order it changes. The email is that of the account that sent the edit. Earlier records aren't changed. Don't put personal information in item names.</li>
     <li><b>Access:</b> the email addresses the sheet is shared with.</li>
     <li><b>Access requests:</b> an email to the organiser containing your email address. The script also keeps your email with the time of the request, to limit repeat emails. It removes that entry when you next connect with access; otherwise it stays until the organiser deletes it.</li>
     <li><b>Technical logs:</b> Google may keep script run and error logs, which can contain technical details about a request.</li>
@@ -71,10 +71,12 @@
   <p>The app uses your browser's storage to keep your group link, signed-in
   email, an app sign-in pass (containing your email, valid for 30 days from the
   last successful check), prices, the current order, sales waiting to be sent,
-  and app files for offline use.</p>
+  and app files for offline use. It also keeps up to the last 1,000 orders finished
+  on that phone (time, items, quantities, prices and edit references), so they can be
+  viewed and edited.</p>
   <ul>
-    <li><b>Switch account</b> removes the sign-in, saved prices and current order for that group. It keeps the group link and unsent sales. Another approved account that signs in can send those sales, and they are recorded under its email.</li>
-    <li>When the app learns you no longer have access, it removes saved prices and the current order. An offline phone keeps them.</li>
+    <li><b>Switch account</b> removes the sign-in, saved prices and current order for that group. It keeps the group link, previous orders, and unsent sales and edits. Another approved account that signs in can send those unsent items, and they are recorded under its email. Anyone using the app on that phone for that group can see previous orders.</li>
+    <li>When the app learns you no longer have access, it removes saved prices and the current order, including any unsaved edit. It keeps previous orders and anything waiting to be sent. An offline phone keeps everything.</li>
     <li>To remove everything, first send any waiting sales, then clear site data for rmanger.github.io in your browser (and in the installed app, if it is stored separately). This also clears other apps on that site. Removing the home screen icon alone may not erase it.</li>
   </ul>
 

@@ -116,17 +116,22 @@ function handle_(body) {
   PropertiesService.getScriptProperties().deleteProperty('req:' + email);
 
   // Sales first, so a mistake in the price list can't stop them being counted.
-  let accepted = [];
+  let saved = { accepted: [], gone: [] };
   let salesError = '';
-  if (Array.isArray(body.orders) && body.orders.length) {
+  // Edits arrive separately, so an older script leaves them waiting on the phone.
+  const orders = Array.isArray(body.orders) ? body.orders.slice(0, 20) : [];
+  const edits = Array.isArray(body.edits) ? body.edits.slice(0, 20) : [];
+  if (orders.length || edits.length) {
     try {
-      accepted = recordSales_(sheet, email, body.orders.slice(0, 20));
+      saved = recordSales_(sheet, email, orders, edits);
     } catch (error) {
       console.error(error && error.stack || error);
       salesError = 'Sales could not be saved to the sheet';
     }
   }
-  const result = { email: email, session: session, accepted: accepted, salesError: salesError };
+  // "canEdit" tells the app this script can record edits to earlier orders.
+  const result = { email: email, session: session, accepted: saved.accepted,
+    gone: saved.gone, canEdit: true, salesError: salesError };
   try {
     const prices = readPrices_(sheet);
     // Adds the "sold" formula to any newly added items.
@@ -146,8 +151,12 @@ function handle_(body) {
 // ---- Sales ----
 // The Sales tab is the record: one row per item in each finished order. The
 // "sold" column on the price tab is a formula that adds those rows up.
+// Editing an order never changes earlier rows. The edit is added with its own
+// order id, marked "Yes" under "edit", with the order it changes under "edit of
+// order". Its rows hold only the difference (a negative qty takes items off).
 
-const SALES_HEADINGS = ['order id', 'sold at', 'seller', 'item', 'qty', 'unit price', 'line total'];
+const SALES_HEADINGS = ['order id', 'sold at', 'seller', 'item', 'qty', 'unit price', 'line total',
+  'edit', 'edit of order'];
 
 function salesTab_(sheet) {
   let tab = sheet.getSheetByName(SETTINGS.SALES_TAB);
@@ -155,6 +164,14 @@ function salesTab_(sheet) {
     tab = sheet.insertSheet(SETTINGS.SALES_TAB);
     tab.getRange(1, 1, 1, SALES_HEADINGS.length).setValues([SALES_HEADINGS]);
     tab.setFrozenRows(1);
+  }
+  // Adds the edit headings to a sheet set up by an older script.
+  const width = SALES_HEADINGS.length;
+  while (tab.getMaxColumns() < width) tab.insertColumnAfter(tab.getMaxColumns());
+  for (let c = 8; c <= width; c++) {
+    if (!String(tab.getRange(1, c).getValues()[0][0])) {
+      tab.getRange(1, c).setValue(SALES_HEADINGS[c - 1]);
+    }
   }
   return tab;
 }
@@ -211,18 +228,23 @@ function whole_(value, min, max) {
   return typeof value === 'number' && value % 1 === 0 && value >= min && value <= max;
 }
 
-function validOrder_(order) {
-  return !!order && /^[A-Za-z0-9-]{8,64}$/.test(order.id) &&
-    Array.isArray(order.items) && order.items.length > 0 && order.items.length <= 200 &&
+const ORDER_ID = /^[A-Za-z0-9-]{8,64}$/;
+
+// An edit names the order it changes, and its quantities can be negative.
+function validOrder_(order, isEdit) {
+  return !!order && ORDER_ID.test(order.id) &&
+    (isEdit ? ORDER_ID.test(order.editOf) && order.editOf !== order.id : !order.editOf) &&
+    Array.isArray(order.items) && order.items.length > 0 && order.items.length <= 400 &&
     order.items.every(function (i) {
       return !!i && typeof i.name === 'string' && i.name.length > 0 && i.name.length <= 200 &&
-        whole_(i.qty, 1, 999) && whole_(i.cents, 0, 10000000);
+        whole_(i.qty, isEdit ? -999 : 1, 999) && i.qty !== 0 && whole_(i.cents, 0, 10000000);
     });
 }
 
 // Returns the ids now safely in the sheet. The phone keeps resending an order
 // until its id comes back, so ids already recorded are not added again.
-function recordSales_(sheet, email, orders) {
+// "gone" lists edits whose earlier order is no longer in the sheet.
+function recordSales_(sheet, email, orders, edits) {
   const lock = LockService.getScriptLock(); // one phone writes at a time
   lock.waitLock(20000);
   try {
@@ -230,21 +252,35 @@ function recordSales_(sheet, email, orders) {
     const last = tab.getLastRow();
     const known = {};
     if (last > 1) {
-      tab.getRange(2, 1, last - 1, 1).getValues().forEach(function (r) { known[r[0]] = true; });
+      // Sheets hides the leading ' added by safeText_, so ignore it.
+      tab.getRange(2, 1, last - 1, 1).getValues().forEach(function (r) {
+        known[String(r[0]).replace(/^'/, '')] = true;
+      });
     }
     const rows = [];
     const accepted = [];
-    orders.filter(validOrder_).forEach(function (order) {
-      if (!known[order.id]) {
-        const at = whole_(order.at, 1, Date.now() + 86400000) ? order.at : Date.now();
-        order.items.forEach(function (i) {
-          rows.push([safeText_(order.id), new Date(at), safeText_(email), safeText_(i.name),
-            i.qty, i.cents / 100, i.qty * i.cents / 100]);
-        });
-        known[order.id] = true;
-      }
-      accepted.push(order.id);
-    });
+    const gone = [];
+    // New orders first, so an edit can follow its order in the same request.
+    orders.filter(function (o) { return validOrder_(o, false); })
+      .concat(edits.filter(function (o) { return validOrder_(o, true); }))
+      .forEach(function (order) {
+        if (!known[order.id]) {
+          // For example, rows were removed or a new event was started. Adding
+          // only the difference would then make the counts wrong.
+          if (order.editOf && !known[order.editOf]) {
+            gone.push(order.id);
+            return;
+          }
+          const at = whole_(order.at, 1, Date.now() + 86400000) ? order.at : Date.now();
+          order.items.forEach(function (i) {
+            rows.push([safeText_(order.id), new Date(at), safeText_(email), safeText_(i.name),
+              i.qty, i.cents / 100, i.qty * i.cents / 100,
+              order.editOf ? 'Yes' : '', order.editOf ? safeText_(order.editOf) : '']);
+          });
+          known[order.id] = true;
+        }
+        accepted.push(order.id);
+      });
     if (rows.length) {
       const short = last + rows.length - tab.getMaxRows();
       if (short > 0) tab.insertRowsAfter(tab.getMaxRows(), short);
@@ -252,7 +288,7 @@ function recordSales_(sheet, email, orders) {
       tab.getRange(last + 1, 1, rows.length, SALES_HEADINGS.length).setValues(rows);
       SpreadsheetApp.flush();
     }
-    return accepted;
+    return { accepted: accepted, gone: gone };
   } finally {
     lock.releaseLock();
   }

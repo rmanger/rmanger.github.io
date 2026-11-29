@@ -135,6 +135,8 @@
     <li>Share the sheet with it. Within about a minute the open app should show prices.</li>
     <li>Change a price on the <code>Prices</code> tab and tap Refresh.</li>
     <li>Finish an order and check the <code>Sales</code> tab and <code>sold</code> counts.</li>
+    <li>In <b>Previous orders</b>, edit that order. Check <code>Sales</code> shows the edit
+      linked to it, and the <code>sold</code> counts have changed.</li>
     <li>Turn on flight mode and reopen the app. Finish an order, reconnect with
       the app open, and check it is counted once.</li>
     <li>Clear the test sales (see below).</li>
@@ -153,6 +155,15 @@
     <li><b>Updates:</b> an open, signed-in app that's online checks for new prices automatically.
       Prices received during an order apply once it's finished or cleared.
       <b>Refresh</b> updates straight away, including the open order.</li>
+    <li><b>Finished too early, or made a mistake:</b> on the phone that took the order,
+      tap <b>Previous orders</b>, then <b>Edit</b>. Change the items and tap <b>Save changes</b>.
+      The app shows the difference in the total; collect or give back money or tokens
+      separately. Removing every item cancels the order.</li>
+    <li><b>Edits on <code>Sales</code>:</b> earlier rows stay as they were. Each edit has its own
+      order id, <code>Yes</code> under <code>edit</code>, and the order it changes under
+      <code>edit of order</code> (for a second edit, that's the first edit). Its rows show only
+      the difference, and a negative <code>qty</code> takes items off. Totals and
+      <code>sold</code> counts include these rows.</li>
     <li><b>No reception:</b> sales are saved on the phone. <b>Before packing up, open the app
       online on every phone until "waiting to send" disappears.</b> Clearing browser data or
       removing the app can lose unsent sales.</li>
@@ -165,7 +176,9 @@
     <li><b>Cash or token check:</b> add up <code>line total</code> on <code>Sales</code>, then compare it with
       what you collected (for cash, allow for your float). This is what was entered, not proof of payment.
       Don't rename or rearrange its columns; use a filter view to sort.</li>
-    <li><b>Mistake:</b> delete every <code>Sales</code> row with that order id.</li>
+    <li><b>Removing an order yourself:</b> editing it in the app is safest. If you delete rows on
+      <code>Sales</code>, delete the order's rows <b>and every edit linked to it</b> through
+      <code>edit of order</code>.</li>
     <li><b>New event:</b> check nothing is waiting to send, duplicate <code>Sales</code> to keep a copy,
       then select its rows below the heading and press the Delete key.</li>
     <li><b>Renaming an item</b> starts its count from 0. After sorting rows on <code>Prices</code>,
@@ -180,6 +193,8 @@
     <li><b>Price error:</b> check headings, duplicate names and missing prices.</li>
     <li><b>Keep the same web address:</b> use Manage deployments &gt; New version. A New
       deployment changes your group link.</li>
+    <li><b>"Your order change isn't in the sheet yet":</b> your script is older than the app.
+      Follow <b>Script updates</b> below. The change waits on the phone until then.</li>
     <li><b>Script updates:</b> the app updates itself, your script doesn't. If asked to update it,
       send waiting sales first, copy a new script from step 2, add your <code>WEB_APP_URL</code>
       line, run <code>setup</code> and publish a New version.</li>

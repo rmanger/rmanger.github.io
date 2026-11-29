@@ -12,6 +12,9 @@
   const AUTH_KEY = PREFIX + 'auth';
   const SALES_KEY = PREFIX + 'unsent';
   const NEXT_KEY = PREFIX + 'next';
+  const PAST_KEY = PREFIX + 'orders';
+  const EDIT_KEY = PREFIX + 'editing';
+  const PAST_MAX = 1000;
   const BATCH = 20;
   const AUTO_CHECK_MS = 60000;
   const $ = (id) => document.getElementById(id);
@@ -27,15 +30,17 @@
   let cart = load(CART_KEY) || {};  // { itemName: quantity }
   let auth = load(AUTH_KEY);        // { session, email, pending }
   let held = load(NEXT_KEY);       // newer menu received while an order was open
+  let editing = load(EDIT_KEY);    // { id, lines } while a previous order is being edited
   let busy = false;
   let lastCheck = 0;
 
   // The organiser chooses money or tokens. Amounts are stored times 100 either way.
   const usesTokens = () => menu?.unit === 'tokens';
   const tokenWord = (n) => (n === 1 ? 'token' : 'tokens');
-  const amount = (cents) => usesTokens()
+  const amountIn = (cents, unit) => unit === 'tokens'
     ? `${cents / 100} ${tokenWord(cents / 100)}`
     : '$' + (cents / 100).toFixed(2);
+  const amount = (cents) => amountIn(cents, menu?.unit);
 
   const config = window.BBQ_CONFIG;
   // The address check stops a copied app silently using another host's sign-in ID.
@@ -53,6 +58,165 @@
     const n = unsent().length;
     $('unsent').hidden = !n;
     $('unsent').textContent = `${n} ${n === 1 ? 'sale' : 'sales'} waiting to send`;
+  }
+
+  // ---- Previous orders on this phone ----
+  // One entry per order, showing it as it is now. "ids" holds the order's own id
+  // followed by the id of each edit. What's sent is never altered once queued.
+  const pastOrders = () => load(PAST_KEY) || [];
+  const savePast = (list) => save(PAST_KEY, list.slice(-PAST_MAX));
+  const findPast = (id) => pastOrders().find((o) => o.id === id);
+  const totalOf = (items) => items.reduce((sum, i) => sum + i.qty * i.cents, 0);
+  const lineKey = (i) => JSON.stringify([i.name, i.cents]);
+
+  // What has to be added to "before" to make it "after". Quantities can be negative.
+  function difference(before, after) {
+    const lines = new Map();
+    for (const [list, sign] of [[after, 1], [before, -1]]) {
+      for (const i of list) {
+        const line = lines.get(lineKey(i)) || { name: i.name, cents: i.cents, qty: 0 };
+        line.qty += sign * i.qty;
+        lines.set(lineKey(i), line);
+      }
+    }
+    return [...lines.values()].filter((i) => i.qty);
+  }
+
+  // Sales still waiting from before this feature are added, so they can be edited.
+  function seedPast() {
+    const list = pastOrders();
+    const have = new Set(list.flatMap((o) => o.ids));
+    const missing = unsent().filter((o) => !o.editOf && !have.has(o.id));
+    if (!missing.length) return;
+    savePast([...list, ...missing.map((o) => ({
+      id: o.id, ids: [o.id], at: o.at, unit: menu?.unit || 'money', items: o.items
+    }))]);
+  }
+
+  function orderStatus(order, waiting) {
+    if (order.ids.some((id) => order.goneIds?.includes(id))) {
+      return 'Change not saved: this order is no longer in the sheet';
+    }
+    const state = order.ids.some((id) => waiting.has(id)) ? 'waiting to send' : 'sent';
+    if (order.ids.length === 1) return state[0].toUpperCase() + state.slice(1);
+    return `${order.items.length ? 'Edited' : 'Cancelled'}, ${state}`;
+  }
+
+  const when = (time) => new Date(time).toLocaleString('en-AU',
+    { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+  function renderPast() {
+    const list = $('past-list');
+    list.replaceChildren();
+    const waiting = new Set(unsent().map((o) => o.id));
+    const orders = pastOrders().reverse(); // newest first
+    $('past-empty').hidden = !!orders.length;
+    for (const order of orders) {
+      const card = element('li', 'past');
+      const head = element('div', 'past-head');
+      head.append(element('span', '', when(order.at)),
+                  element('strong', '', amountIn(totalOf(order.items), order.unit)));
+      const items = order.items.length
+        ? order.items.map((i) => `${i.qty} \u00d7 ${i.name}`).join(', ')
+        : 'No items';
+      card.append(head, element('p', 'past-items', items),
+                  element('p', 'past-status', orderStatus(order, waiting)));
+      if (!order.goneIds?.length && order.items.length) {
+        const button = element('button', 'primary', 'Edit');
+        button.type = 'button';
+        button.setAttribute('aria-label', `Edit the order from ${when(order.at)}`);
+        button.onclick = () => startEdit(order.id);
+        card.append(button);
+      }
+      list.append(card);
+    }
+  }
+
+  function showPast(open) {
+    $('past').hidden = !open;
+    document.body.classList.toggle('past-open', open);
+    if (open) renderPast();
+  }
+
+  // ---- Editing a previous order ----
+  function setEditing(value) {
+    editing = value;
+    if (value) return save(EDIT_KEY, value);
+    try { localStorage.removeItem(EDIT_KEY); } catch {}
+    return true;
+  }
+
+  function startEdit(id) {
+    const order = findPast(id);
+    if (!order) return;
+    const problem = !menu ? 'Sign in and load prices before editing an order.'
+      : order.unit !== (menu.unit || 'money')
+        ? "This order can't be edited because the group has changed between money and tokens." : '';
+    if (problem) {
+      showPast(false);
+      return showStatus(problem, true);
+    }
+    // Items already on the order keep the prices they were totalled at.
+    setEditing({ id, lines: order.items.map((i) => ({ ...i })) });
+    showPast(false);
+    $('status').hidden = true;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  // The price list, with the order's own prices for items already on it.
+  function editRows() {
+    const rows = (menu ? menu.items : []).map((item) =>
+      editing.lines.find((l) => l.name === item.name) || { ...item, qty: 0 });
+    // Items no longer sold, or listed twice because of a price change.
+    return [...rows, ...editing.lines.filter((l) => !rows.includes(l))];
+  }
+
+  function changeEdit(line, delta) {
+    let target = editing.lines.find((l) => lineKey(l) === lineKey(line));
+    if (!target) {
+      if (delta < 0) return;
+      target = { name: line.name, cents: line.cents, qty: 0, added: true };
+      editing.lines.push(target);
+    }
+    target.qty = Math.min(999, Math.max(0, target.qty + delta));
+    // A newly added item taken off again goes back to the current price.
+    if (!target.qty && target.added) editing.lines.splice(editing.lines.indexOf(target), 1);
+    setEditing(editing);
+    render();
+  }
+
+  const editedItems = () => editing.lines.filter((l) => l.qty)
+    .map(({ name, cents, qty }) => ({ name, cents, qty }));
+
+  function endEdit() {
+    setEditing(null);
+    const note = applyHeld();
+    render();
+    return note;
+  }
+
+  function saveEdit() {
+    const order = findPast(editing.id);
+    if (!order) return endEdit();
+    const items = editedItems();
+    const changes = difference(order.items, items);
+    if (!changes.length) return;
+    if (!items.length && !window.confirm('Cancel this whole order? Its items will no longer count as sold.')) return;
+    // The edit is a new entry that refers to the version it changes.
+    const record = { id: newId(), at: Date.now(), editOf: order.ids[order.ids.length - 1], items: changes };
+    if (!save(SALES_KEY, [...unsent(), record])) {
+      return showStatus('This phone could not save the change. Note it on paper.', true);
+    }
+    savePast(pastOrders().map((o) => o.id === order.id
+      ? { ...o, ids: [...o.ids, record.id], items } : o));
+    const before = totalOf(order.items), after = totalOf(items);
+    const gap = after === before ? 'The total is the same.'
+      : `That is ${amountIn(Math.abs(after - before), order.unit)} ${after > before ? 'more' : 'less'} than before.`;
+    const note = endEdit();
+    showStatus(`${items.length ? 'Order updated' : 'Order cancelled'}. New total ${amountIn(after, order.unit)}. ${gap}${note ? ` ${note}` : ''}`,
+      false, 20000);
+    sync();
   }
 
   // ---- Prices received while an order is open ----
@@ -83,10 +247,13 @@
       .filter((i) => Object.hasOwn(cart, i.name))
       .map((i) => ({ name: i.name, cents: i.cents, qty: cart[i.name] }));
     if (!lines.length) return;
-    if (!save(SALES_KEY, [...unsent(), { id: newId(), at: Date.now(), items: lines }])) {
+    const sale = { id: newId(), at: Date.now(), items: lines };
+    if (!save(SALES_KEY, [...unsent(), sale])) {
       showStatus('This phone could not save the sale. The order has been kept. Note it on paper.', true);
       return;
     }
+    savePast([...pastOrders(), { id: sale.id, ids: [sale.id], at: sale.at,
+      unit: menu.unit || 'money', items: lines }]);
     cart = {};
     save(CART_KEY, cart);
     const note = applyHeld(); // after the sale, which keeps the prices it was totalled at
@@ -161,13 +328,13 @@
 
   // ---- Screen ----
   let statusTimer;
-  function showStatus(message, isError) {
+  function showStatus(message, isError, keepFor = 5000) {
     clearTimeout(statusTimer);
     const el = $('status');
     el.textContent = message;
     el.className = isError ? 'error' : '';
     el.hidden = false;
-    if (!isError) statusTimer = setTimeout(() => { el.hidden = true; }, 5000);
+    if (!isError) statusTimer = setTimeout(() => { el.hidden = true; }, keepFor);
   }
 
   function element(tag, className, text) {
@@ -191,8 +358,11 @@
     list.replaceChildren();
     list.classList.toggle('tokens', usesTokens());
     let total = 0, count = 0;
-    for (const item of menu ? menu.items : []) {
-      const qty = Object.hasOwn(cart, item.name) ? cart[item.name] : 0;
+    const shown = editing ? editRows()
+      : (menu ? menu.items : []).map((i) => ({ ...i, qty: Object.hasOwn(cart, i.name) ? cart[i.name] : 0 }));
+    for (const item of shown) {
+      const qty = item.qty;
+      const step = (delta) => editing ? changeEdit(item, delta) : change(item.name, delta);
       total += qty * item.cents;
       count += qty;
 
@@ -202,12 +372,12 @@
       add.append(element('span', 'name', item.name),
                  element('span', 'price', amount(item.cents)),
                  element('span', 'qty', qty));
-      add.onclick = () => change(item.name, 1);
+      add.onclick = () => step(1);
       const minus = element('button', 'minus', '−');
       minus.type = 'button';
       minus.disabled = !qty;
       minus.setAttribute('aria-label', `Remove one ${item.name}`);
-      minus.onclick = () => change(item.name, -1);
+      minus.onclick = () => step(-1);
       row.append(add, minus);
       list.append(row);
     }
@@ -216,10 +386,29 @@
     } else {
       $('total').textContent = amount(total);
     }
-    $('finish').disabled = !count;
     renderUnsent();
-    $('count').textContent = count === 1 ? '1 item' : `${count} items`;
-    $('clear').disabled = !count;
+    const counted = count === 1 ? '1 item' : `${count} items`;
+    const order = editing && findPast(editing.id);
+    if (order) {
+      const gap = total - totalOf(order.items);
+      $('count').textContent = `Was ${amount(totalOf(order.items))}` +
+        (gap ? `, ${amount(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'}` : '');
+      $('finish').textContent = count ? 'Save changes' : 'Cancel order';
+      $('finish').disabled = !difference(order.items, editedItems()).length;
+      $('clear').textContent = 'Discard';
+      $('clear').disabled = false;
+      $('editing').textContent = `Editing the order from ${when(order.at)}. Items already on it keep their prices.` +
+        (Object.keys(cart).length ? ' Your current order is kept for afterwards.' : '');
+    } else {
+      $('count').textContent = counted;
+      $('finish').textContent = 'Finish';
+      $('finish').disabled = !count;
+      $('clear').textContent = 'Clear';
+      $('clear').disabled = !count;
+    }
+    $('editing').hidden = !order;
+    $('show-past').hidden = !school || !!order || !pastOrders().length;
+    if (!$('past').hidden) renderPast();
     renderAuth();
     showConnect();
     if (menu) {
@@ -247,6 +436,7 @@
 
   function forgetPrices() {
     dropHeld();
+    setEditing(null);
     menu = null;
     cart = {};
     try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(CART_KEY); } catch {}
@@ -256,7 +446,7 @@
 
   function setAuth(value) { auth = value; save(AUTH_KEY, auth); }
 
-  const orderOpen = () => Object.keys(cart).length > 0;
+  const orderOpen = () => !!editing || Object.keys(cart).length > 0;
 
   // ---- Choosing a school ----
   let choosing = false; // the connect panel is open over an existing school
@@ -346,10 +536,15 @@
       return;
     }
     if (busy) return;
-    // Finished sales are sent even if the next order is already open.
-    const orders = unsent().slice(0, BATCH);
+    // Finished sales are sent even if the next order is already open. Edits wait
+    // until the orders before them fit in the same request.
+    const queue = unsent();
+    const newOrders = queue.filter((o) => !o.editOf);
+    const orders = newOrders.slice(0, BATCH);
+    const edits = newOrders.length > BATCH ? [] : queue.filter((o) => o.editOf).slice(0, BATCH);
+    let notice = '';
     // Never change prices by itself while a customer's order is open.
-    if (!manual && orderOpen() && !orders.length) return;
+    if (!manual && orderOpen() && !orders.length && !edits.length) return;
     let sendMore = false;
     busy = true;
     lastCheck = Date.now();
@@ -362,15 +557,26 @@
     const sentSession = auth?.session;
     try {
       const data = await callServer(idToken
-        ? { idToken, request: true, orders }
-        : { session: sentSession, request: manual, orders });
+        ? { idToken, request: true, orders, edits }
+        : { session: sentSession, request: manual, orders, edits });
       // Clear confirmed sales first, whatever happens to the rest of the reply.
-      if (data.accepted?.length) {
-        const done = new Set(data.accepted);
+      const gone = data.gone || [];
+      if (data.accepted?.length || gone.length) {
+        const done = new Set([...(data.accepted || []), ...gone]);
         save(SALES_KEY, unsent().filter((o) => !done.has(o.id)));
+        if (gone.length) {
+          savePast(pastOrders().map((o) => o.ids.some((id) => gone.includes(id))
+            ? { ...o, goneIds: o.ids.filter((id) => gone.includes(id)) } : o));
+          notice = "A change to an order wasn't saved because that order is no longer in the sheet. Tell your organiser.";
+        }
         renderUnsent();
+        if (!$('past').hidden) renderPast();
         // Send the next batch, or anything finished while this was in progress.
-        sendMore = unsent().length > 0;
+        // An older script can't take edits, so don't keep retrying those at once.
+        sendMore = unsent().some((o) => !o.editOf || data.canEdit);
+      }
+      if (edits.length && (data.status === 'ok' || data.status === 'error') && !data.canEdit) {
+        notice = "Your order change isn't in the sheet yet. Ask your organiser to update the group's script.";
       }
       // Ignore a reply that arrives after "Switch account".
       if (!idToken && auth?.session !== sentSession) return;
@@ -427,13 +633,21 @@
     } finally {
       busy = false;
       $('refresh').disabled = false;
+      if (notice) showStatus(notice, true); // last, so nothing replaces it
       if (sendMore) setTimeout(() => sync(), 0);
     }
   }
 
   $('refresh').onclick = () => sync({ manual: true });
-  $('finish').onclick = finishOrder;
+  $('finish').onclick = () => (editing ? saveEdit() : finishOrder());
+  $('show-past').onclick = () => showPast(true);
+  $('past-close').onclick = () => showPast(false);
   $('clear').onclick = () => {
+    if (editing) {
+      const kept = endEdit();
+      showStatus(kept ? `Changes discarded. ${kept}` : 'Changes discarded.');
+      return sync();
+    }
     cart = {};
     save(CART_KEY, cart);
     const note = applyHeld();
@@ -457,6 +671,8 @@
   window.addEventListener('online', autoCheck);
   setInterval(() => { if (Date.now() - lastCheck >= AUTO_CHECK_MS) autoCheck(); }, 5000);
 
+  seedPast();
+  if (editing && !findPast(editing.id)) setEditing(null);
   applyHeld();
   render();
   readLink();
