@@ -8,6 +8,13 @@ items sold.
 payments. It doesn't take, process or check them, and a recorded sale doesn't
 show that anyone has paid.
 
+**Not a replacement for payment systems.** Some payment systems already include a
+calculator like this one. BBQ Checkout isn't intended to replace them at all. It
+is only intended for use where no such system is available, at points of sale
+that use cash or tokens. The organiser chooses whether prices and totals are
+shown in **money or tokens**. The app doesn't issue, hold, redeem or check
+tokens.
+
 **The quickest way to use it:** volunteers install the shared app from this
 site, and your group uses **its own Google Sheet** for prices, access and
 sales. You don't need GitHub, web hosting or a Google sign-in ID.
@@ -41,8 +48,8 @@ accounts managed by an organisation may block the access the app needs.
 1. **Sheet:** create a blank Google Sheet. Its name becomes the app heading.
    Leave General access on **Restricted**.
 2. **Script:** on the setup page, enter your sheet's address and your email,
-   then copy your script into a new project at script.google.com. Don't create
-   it from the sheet's Extensions menu.
+   **choose money or tokens**, then copy your script into a new project at
+   script.google.com. Don't create it from the sheet's Extensions menu.
 3. **Prepare:** run `setup` and approve access. It adds `Prices` (with example
    items) and `Sales` tabs.
 4. **Deploy:** deploy as a **Web app**, executing as **Me**, with access
@@ -54,7 +61,9 @@ accounts managed by an organisation may block the access the app needs.
 6. **Share:** copy your group's link and print your QR poster.
 7. **Test:** do the phone tests on the setup page before inviting volunteers.
 
-Your prices go on the `Prices` tab, one item per row.
+Your prices go on the `Prices` tab, one item per row, in dollars or whole
+tokens. To change between money and tokens later, follow the steps on the setup
+page. Do it between events. Prices aren't converted.
 
 ## For volunteers
 Use the link or QR code **from your own BBQ organiser**, and do this before the
@@ -70,7 +79,7 @@ while the app is open.
 
 ## At the stall
 - Tap items, then **Finish** once paid. **Clear** doesn't count the order.
-- Collect and check money separately from the app.
+- Collect and check money or tokens separately from the app.
 - Price changes arrive automatically on open, signed-in phones that are online.
   New prices received during an order apply once it's finished or cleared.
 - With no reception, sales are saved on the phone. **Before packing up, open

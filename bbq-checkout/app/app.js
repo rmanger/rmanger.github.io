@@ -15,7 +15,6 @@
   const BATCH = 20;
   const AUTO_CHECK_MS = 60000;
   const $ = (id) => document.getElementById(id);
-  const money = (cents) => '$' + (cents / 100).toFixed(2);
 
   function load(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -30,6 +29,13 @@
   let held = load(NEXT_KEY);       // newer menu received while an order was open
   let busy = false;
   let lastCheck = 0;
+
+  // The organiser chooses money or tokens. Amounts are stored times 100 either way.
+  const usesTokens = () => menu?.unit === 'tokens';
+  const tokenWord = (n) => (n === 1 ? 'token' : 'tokens');
+  const amount = (cents) => usesTokens()
+    ? `${cents / 100} ${tokenWord(cents / 100)}`
+    : '$' + (cents / 100).toFixed(2);
 
   const config = window.BBQ_CONFIG;
   // The address check stops a copied app silently using another host's sign-in ID.
@@ -51,7 +57,7 @@
 
   // ---- Prices received while an order is open ----
   // They wait here (saved, in case the app closes) so the total doesn't change.
-  const signature = (m) => JSON.stringify(m && [m.title, m.items]);
+  const signature = (m) => JSON.stringify(m && [m.title, m.unit || 'money', m.items]);
 
   function holdPrices(fresh) {
     held = { ...fresh, updated: Date.now() };
@@ -117,6 +123,7 @@
       i && typeof i.name === 'string' && i.name && Number.isInteger(i.cents) && i.cents >= 0);
     if (!ok) throw new Error('The price server sent a bad price list');
     return { title: String(data.title || 'School BBQ'),
+      unit: data.unit === 'tokens' ? 'tokens' : 'money',
       items: data.items.map(({ name, cents }) => ({ name, cents })) };
   }
 
@@ -182,6 +189,7 @@
   function render() {
     const list = $('items');
     list.replaceChildren();
+    list.classList.toggle('tokens', usesTokens());
     let total = 0, count = 0;
     for (const item of menu ? menu.items : []) {
       const qty = Object.hasOwn(cart, item.name) ? cart[item.name] : 0;
@@ -192,7 +200,7 @@
       const add = element('button', 'add');
       add.type = 'button';
       add.append(element('span', 'name', item.name),
-                 element('span', 'price', money(item.cents)),
+                 element('span', 'price', amount(item.cents)),
                  element('span', 'qty', qty));
       add.onclick = () => change(item.name, 1);
       const minus = element('button', 'minus', '−');
@@ -203,7 +211,11 @@
       row.append(add, minus);
       list.append(row);
     }
-    $('total').textContent = money(total);
+    if (usesTokens()) { // smaller word, so large totals still fit
+      $('total').replaceChildren(String(total / 100), element('small', '', ` ${tokenWord(total / 100)}`));
+    } else {
+      $('total').textContent = amount(total);
+    }
     $('finish').disabled = !count;
     renderUnsent();
     $('count').textContent = count === 1 ? '1 item' : `${count} items`;

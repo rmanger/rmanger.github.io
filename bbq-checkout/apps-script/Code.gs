@@ -12,6 +12,7 @@ const SETTINGS = {
   WEB_APP_URL: 'PASTE_WEB_APP_URL',   // add after deploying; ends in /exec
   CLIENT_ID: 'PASTE_OAUTH_CLIENT_ID', // filled in by the setup page
   APP_URL: 'PASTE_APP_ADDRESS',       // filled in by the setup page
+  UNIT: 'PASTE_UNIT',                 // 'money' or 'tokens'; chosen on the setup page
   TAB: 'Prices',
   SALES_TAB: 'Sales',                // created automatically
   SESSION_DAYS: 30,
@@ -22,12 +23,14 @@ const SETTINGS = {
 // Run once from the editor. Grants permissions and prepares your sheet.
 // Safe to run again: it never overwrites an existing price list.
 function setup() {
-  const blank = ['SHEET_ID', 'ADMIN_EMAIL', 'CLIENT_ID', 'APP_URL'].filter(function (key) {
+  const blank = ['SHEET_ID', 'ADMIN_EMAIL', 'CLIENT_ID', 'APP_URL', 'UNIT'].filter(function (key) {
     return /PASTE_/.test(SETTINGS[key]);
   });
   if (blank.length) throw new Error('Fill in these settings first: ' + blank.join(', '));
+  if (['money', 'tokens'].indexOf(SETTINGS.UNIT) < 0) throw new Error("UNIT must be 'money' or 'tokens'");
   const sheet = SpreadsheetApp.openById(SETTINGS.SHEET_ID);
   createPricesTab_(sheet);
+  formatPrices_(sheet);
   readPrices_(sheet);
   prepareSales_(sheet);
   secret_();
@@ -66,8 +69,18 @@ function createPricesTab_(sheet) {
   const tab = sheet.insertSheet(SETTINGS.TAB, 0);
   tab.getRange(1, 1, 4, 2).setValues(
     [['name', 'price'], ['Sausage', 5], ['Drink', 2], ['Water', 1]]);
-  tab.getRange(2, 2, 3, 1).setNumberFormat('$0.00');
   tab.setFrozenRows(1);
+}
+
+// Shows the price column as dollars or plain numbers. Values are not changed.
+function formatPrices_(sheet) {
+  const tab = sheet.getSheetByName(SETTINGS.TAB);
+  const header = tab.getDataRange().getValues()[0]
+    .map(function (h) { return String(h).trim().toLowerCase(); });
+  const p = header.indexOf('price');
+  if (p < 0 || tab.getLastRow() < 2) return;
+  tab.getRange(2, p + 1, tab.getLastRow() - 1, 1)
+    .setNumberFormat(SETTINGS.UNIT === 'tokens' ? 'General' : '$0.00');
 }
 
 function doPost(e) {
@@ -121,6 +134,7 @@ function handle_(body) {
     result.status = 'ok';
     result.title = prices.title;
     result.items = prices.items;
+    result.unit = SETTINGS.UNIT === 'tokens' ? 'tokens' : 'money';
   } catch (error) {
     if (!error.userMessage) throw error;
     result.status = 'error';
@@ -337,6 +351,7 @@ function fail_(message) {
   throw error;
 }
 
+// "cents" is the price times 100, for both money and tokens.
 // One bad row rejects the whole list, so a typo can't silently drop an item.
 function readPrices_(sheet) {
   const tab = sheet.getSheetByName(SETTINGS.TAB);
@@ -356,6 +371,9 @@ function readPrices_(sheet) {
     const cents = Math.round(value * 100);
     if (raw === '' || !isFinite(value) || value < 0 || Math.abs(value * 100 - cents) > 1e-6) {
       fail_('Bad or missing price for "' + name + '"');
+    }
+    if (SETTINGS.UNIT === 'tokens' && cents % 100 !== 0) {
+      fail_('The token price for "' + name + '" must be a whole number');
     }
     if (seen.indexOf(name) >= 0) fail_('"' + name + '" is listed twice');
     seen.push(name);

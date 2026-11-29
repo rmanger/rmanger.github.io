@@ -1,5 +1,10 @@
 # Host your own BBQ Checkout
 
+BBQ Checkout is for calculation only and in no way connected to the taking of
+payments. Some payment systems already include a calculator like this one. This
+app isn't intended to replace them at all. It is only intended for use where no
+such system is available, at points of sale that use cash or tokens.
+
 Use this if you don't want to rely on the owner of the shared app. Most groups
 can use the simpler [shared app](README.md).
 

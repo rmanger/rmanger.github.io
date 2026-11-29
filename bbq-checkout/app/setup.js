@@ -54,13 +54,24 @@
       PASTE_SHEET_ID: sheet,
       PASTE_YOUR_EMAIL: admin,
       PASTE_OAUTH_CLIENT_ID: clientId.replace(/[^A-Za-z0-9._-]/g, ''),
-      PASTE_APP_ADDRESS: new URL('./', location.href).href
+      PASTE_APP_ADDRESS: new URL('./', location.href).href,
+      PASTE_UNIT: document.querySelector('input[name="unit"]:checked').value === 'tokens' ? 'tokens' : 'money'
     });
     if (!script) { message.textContent = "The script couldn't be loaded. Try again, or contact the website owner."; return; }
     $('script-text').value = script;
     $('script-text').hidden = false;
     if (!await copy(script, message, 'Copied. Now paste it into Apps Script (step 3).')) $('script-text').select();
   };
+
+  // A script copied before the choice changed is out of date.
+  for (const radio of document.querySelectorAll('input[name="unit"]')) {
+    radio.onchange = () => {
+      if ($('script-text').hidden) return;
+      $('script-text').hidden = true;
+      $('script-text').value = '';
+      $('script-message').textContent = 'Your choice changed. Copy your script again.';
+    };
+  }
 
   let school = '';
   function showSchool() {

@@ -53,6 +53,11 @@ body { padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
 #connect a { color: #14532d; }
 #about { margin-top: 20px; border-top: 1px solid #d1d5db; text-align: left; line-height: 1.5; }
 #about h2 { text-align: center; }
+.total small { font-size: 1.3rem; }
+/* Token prices are longer than dollar prices, so they go under the item name. */
+.tokens .add { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 2px 12px; }
+.tokens .name, .tokens .price { grid-column: 1; }
+.tokens .qty { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .notice { background: #fef3c7; border-radius: 8px; padding: 10px 12px; }
 #no-payments { margin: 0 auto 6px; text-align: center; font-size: .85rem; font-weight: 700; }
 body { padding-bottom: calc(250px + env(safe-area-inset-bottom)); }

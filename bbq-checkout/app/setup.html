@@ -9,6 +9,10 @@
     h1 { font-size: 1.7rem; line-height: 1.2; }
     h2 { font-size: 1.25rem; margin-top: 2em; border-top: 1px solid #d1d5db; padding-top: 1em; }
     label { display: block; font-weight: 600; margin-top: 12px; }
+    fieldset { margin-top: 16px; border: 1px solid #9ca3af; border-radius: 8px; }
+    legend { font-weight: 600; }
+    fieldset label { margin: 4px 0; font-weight: 400; padding: 4px 0; }
+    input[type="radio"] { width: auto; margin-right: 8px; }
     input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #9ca3af; border-radius: 8px; }
     textarea { font: 12px monospace; height: 160px; }
     button { font: inherit; font-weight: 600; margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 8px; background: #14532d; color: #fff; cursor: pointer; }
@@ -29,6 +33,11 @@
   <p class="note">The website owner supplies the app and its Google sign-in.
   The app on volunteers' phones handles their sign-ins, prices and sales, and
   app updates apply to every school. Only continue if you trust the owner.</p>
+  <p class="note"><b>Not a replacement for payment systems.</b> Some payment
+  systems already include a calculator like this one. BBQ Checkout isn't intended
+  to replace them at all. It is only intended for use where no such system is
+  available, at points of sale that use cash or tokens. It is for calculation
+  only and in no way connected to the taking of payments.</p>
   <p>Read the <a href="privacy.html">Privacy Policy</a> and
   <a href="terms.html">Terms of Service</a> before you start.</p>
   <p><b>Don't want to rely on the website owner?</b>
@@ -53,6 +62,14 @@
   <input id="sheet" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/...">
   <label for="admin">Email for volunteer access requests (yours)</label>
   <input id="admin" type="email" autocomplete="email">
+  <fieldset>
+    <legend>Show prices and totals in</legend>
+    <label><input type="radio" name="unit" value="money" checked> Money ($)</label>
+    <label><input type="radio" name="unit" value="tokens"> Tokens</label>
+  </fieldset>
+  <p>This sets up both your spreadsheet and the app. Token prices must be whole
+  numbers. A new sheet starts with example prices of 5, 2 and 1, so enter your
+  own. To change your choice later, see <a href="#change-unit">Changing between money and tokens</a>.</p>
   <button type="button" id="copy-script">Copy my script</button>
   <p id="script-message" class="message" role="status"></p>
   <textarea id="script-text" readonly hidden aria-label="Your script"></textarea>
@@ -127,11 +144,12 @@
 
   <h2>Running the stall</h2>
   <ul>
-    <li><b>Prices:</b> one item per row on <code>Prices</code> with <code>name</code> and <code>price</code>.
+    <li><b>Prices:</b> one item per row on <code>Prices</code> with <code>name</code> and <code>price</code>
+      (in dollars, or whole tokens).
       The script manages <code>sold</code>; don't type in it.</li>
     <li><b>Selling:</b> tap items, then <b>Finish</b> once paid. <b>Clear</b> doesn't count the order.
       The app is <b>for calculation only</b> and in no way connected to taking payments.
-      A recorded sale doesn't show that anyone has paid.</li>
+      Collect and check money or tokens separately. A recorded sale doesn't show that anyone has paid.</li>
     <li><b>Updates:</b> an open, signed-in app that's online checks for new prices automatically.
       Prices received during an order apply once it's finished or cleared.
       <b>Refresh</b> updates straight away, including the open order.</li>
@@ -144,8 +162,8 @@
     <li><b>Remove someone:</b> remove them under Share. Their phone clears prices at its next
       successful check; an offline phone keeps its saved copy.</li>
     <li><b>Requests:</b> at most one email per person every 24 hours, 30 a day in total. Check spam.</li>
-    <li><b>Cash check:</b> add up <code>line total</code> on <code>Sales</code> (allow for your float).
-      This is what was entered, not proof of money received.
+    <li><b>Cash or token check:</b> add up <code>line total</code> on <code>Sales</code>, then compare it with
+      what you collected (for cash, allow for your float). This is what was entered, not proof of payment.
       Don't rename or rearrange its columns; use a filter view to sort.</li>
     <li><b>Mistake:</b> delete every <code>Sales</code> row with that order id.</li>
     <li><b>New event:</b> check nothing is waiting to send, duplicate <code>Sales</code> to keep a copy,
@@ -168,6 +186,21 @@
     <li><b>Sign every phone out:</b> delete <code>SESSION_SECRET</code> in the script's Project
       Settings &gt; Script properties. Sign-in otherwise lasts 30 days from the last successful check.</li>
   </ul>
+
+  <h2 id="change-unit">Changing between money and tokens</h2>
+  <p>Do this between events, not during one. Sales don't record which choice was
+  used, and prices <b>aren't converted</b> (for example, $5.00 becomes 5 tokens).</p>
+  <ol>
+    <li>Open the app online on every phone until no sales are waiting to send.</li>
+    <li>Duplicate <code>Sales</code> to keep a copy and label it money or tokens. Then
+      select the rows below the heading on <code>Sales</code> and press the Delete key.</li>
+    <li>Change every price on <code>Prices</code> to its new value.</li>
+    <li>In step 2 above, choose money or tokens and copy a new script. Replace your
+      old code with it, add your <code>WEB_APP_URL</code> line, run <code>setup</code>, then
+      publish a <b>New version</b>.</li>
+    <li>On every phone, clear any order, tap <b>Refresh</b> and check the prices
+      before selling.</li>
+  </ol>
 
   <script src="config.js"></script>
   <script src="school.js"></script>
