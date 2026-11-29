@@ -1,10 +1,15 @@
 # BBQ Checkout
 
-A checkout for school BBQ stalls. Volunteers tap items, see the total and tap
-**Finish**. It records sales but does not take payments.
+A checkout for BBQ stalls run by a school, Scouts, Girl Guides or any other
+group. Volunteers tap items, see the total and tap **Finish**, which records the
+items sold.
+
+**For calculation only.** This app is in no way connected to the taking of
+payments. It doesn't take, process or check them, and a recorded sale doesn't
+show that anyone has paid.
 
 **The quickest way to use it:** volunteers install the shared app from this
-site, and your school uses **its own Google Sheet** for prices, access and
+site, and your group uses **its own Google Sheet** for prices, access and
 sales. You don't need GitHub, web hosting or a Google sign-in ID.
 
 > **Don't want to rely on this site's owner?**
@@ -14,7 +19,7 @@ sales. You don't need GitHub, web hosting or a Google sign-in ID.
 With the shared app, you don't share your sheet with the site owner, but you do
 need to trust them:
 - Their app, on volunteers' phones, handles sign-ins, prices and sales.
-  Updates reach every school.
+  Updates reach every group.
 - Their setup page supplies your script. It runs in your Google account with
   access to your sheets and can send email.
 
@@ -25,13 +30,13 @@ Read the shared app's
 [Privacy Policy](https://rmanger.github.io/bbq-checkout/app/privacy.html) and
 [Terms of Service](https://rmanger.github.io/bbq-checkout/app/terms.html).
 
-## Set up your school
+## Set up your group
 
 **Start here: https://rmanger.github.io/bbq-checkout/app/setup.html**
 
 The setup page builds your script and walks you through each step. You need a
 computer and a Google account. A personal Gmail account is likely simplest, as
-school-managed accounts may block the access the app needs.
+accounts managed by an organisation may block the access the app needs.
 
 1. **Sheet:** create a blank Google Sheet. Its name becomes the app heading.
    Leave General access on **Restricted**.
@@ -46,7 +51,7 @@ school-managed accounts may block the access the app needs.
 5. **Connect:** paste the `/exec` address into the setup page. Add the line it
    gives you to your script, publish a **New version**, and check the
    connection.
-6. **Share:** copy your school link and print your QR poster.
+6. **Share:** copy your group's link and print your QR poster.
 7. **Test:** do the phone tests on the setup page before inviting volunteers.
 
 Your prices go on the `Prices` tab, one item per row.
@@ -56,7 +61,7 @@ Use the link or QR code **from your own BBQ organiser**, and do this before the
 day.
 - **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
   screen).
-- **iPhone:** open it in Safari, tap **Copy school link**, then Share >
+- **iPhone:** open it in Safari, tap the button to copy the link, then Share >
   **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
 
 Open **BBQ Till** and sign in with Google. If you don't have access yet, your
@@ -65,6 +70,9 @@ while the app is open.
 
 ## At the stall
 - Tap items, then **Finish** once paid. **Clear** doesn't count the order.
+- Collect and check money separately from the app.
+- Price changes arrive automatically on open, signed-in phones that are online.
+  New prices received during an order apply once it's finished or cleared.
 - With no reception, sales are saved on the phone. **Before packing up, open
   the app online on every phone until "waiting to send" disappears.** Clearing
   browser data or removing the app can lose unsent sales.

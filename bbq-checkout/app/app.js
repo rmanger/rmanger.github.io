@@ -11,6 +11,7 @@
   const CART_KEY = PREFIX + 'cart';
   const AUTH_KEY = PREFIX + 'auth';
   const SALES_KEY = PREFIX + 'unsent';
+  const NEXT_KEY = PREFIX + 'next';
   const BATCH = 20;
   const AUTO_CHECK_MS = 60000;
   const $ = (id) => document.getElementById(id);
@@ -26,6 +27,7 @@
   let menu = load(STORE_KEY);       // { title, items: [{name, cents}], updated }
   let cart = load(CART_KEY) || {};  // { itemName: quantity }
   let auth = load(AUTH_KEY);        // { session, email, pending }
+  let held = load(NEXT_KEY);       // newer menu received while an order was open
   let busy = false;
   let lastCheck = 0;
 
@@ -47,6 +49,29 @@
     $('unsent').textContent = `${n} ${n === 1 ? 'sale' : 'sales'} waiting to send`;
   }
 
+  // ---- Prices received while an order is open ----
+  // They wait here (saved, in case the app closes) so the total doesn't change.
+  const signature = (m) => JSON.stringify(m && [m.title, m.items]);
+
+  function holdPrices(fresh) {
+    held = { ...fresh, updated: Date.now() };
+    save(NEXT_KEY, held);
+  }
+  function dropHeld() {
+    held = null;
+    try { localStorage.removeItem(NEXT_KEY); } catch {}
+  }
+  // Call whenever the order may have ended. Returns a message for the volunteer.
+  function applyHeld() {
+    if (!held || orderOpen()) return '';
+    const changed = signature(held) !== signature(menu);
+    menu = held;
+    const stored = save(STORE_KEY, menu);
+    dropHeld();
+    if (!stored) return 'Prices updated, but this phone could not save them for offline use.';
+    return changed ? 'Price list updated.' : '';
+  }
+
   function finishOrder() {
     const lines = (menu ? menu.items : [])
       .filter((i) => Object.hasOwn(cart, i.name))
@@ -58,8 +83,9 @@
     }
     cart = {};
     save(CART_KEY, cart);
+    const note = applyHeld(); // after the sale, which keeps the prices it was totalled at
     render();
-    showStatus('Sale saved.');
+    showStatus(note ? `Sale saved. ${note}` : 'Sale saved.');
     sync();
   }
 
@@ -148,7 +174,9 @@
     cart[name] = Math.min(999, Math.max(0, (cart[name] || 0) + delta));
     if (!cart[name]) delete cart[name];
     save(CART_KEY, cart);
+    const note = applyHeld();
     render();
+    if (note) showStatus(note);
   }
 
   function render() {
@@ -206,6 +234,7 @@
   }
 
   function forgetPrices() {
+    dropHeld();
     menu = null;
     cart = {};
     try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(CART_KEY); } catch {}
@@ -237,6 +266,7 @@
     $('connect-confirm').hidden = !offered;
     $('connect-cancel').hidden = !switching;
     $('connect-help').hidden = switching;
+    $('about').hidden = switching;
   }
 
   function useSchool(id) {
@@ -333,7 +363,10 @@
       }
       // Ignore a reply that arrives after "Switch account".
       if (!idToken && auth?.session !== sentSession) return;
-      if (!manual && orderOpen()) return;
+      if (!manual && orderOpen()) {
+        if (data.status === 'ok') holdPrices(validate(data));
+        return;
+      }
 
       if (data.status === 'signin') {
         setAuth({ expired: true });
@@ -354,9 +387,9 @@
         else if (!manual) $('status').hidden = true;
       } else if (data.status === 'ok') {
         const fresh = validate(data);
-        const signature = (m) => JSON.stringify(m && [m.title, m.items]);
         const changed = signature(fresh) !== signature(menu);
         const wasPending = auth?.pending;
+        dropHeld(); // this reply is newer
         menu = { ...fresh, updated: Date.now() };
         // Drop anything in the current order that is no longer sold.
         const names = new Set(menu.items.map((i) => i.name));
@@ -369,7 +402,7 @@
         else if (wasPending) showStatus('Access granted. Prices loaded.');
         else if (changed) showStatus(orderOpen() ? 'Price list updated. Check this order.' : 'Price list updated.');
         else if (manual) showStatus('Prices are already up to date.');
-        else $('status').hidden = true;
+        else if ($('status').className === 'error') $('status').hidden = true;
       } else {
         throw new Error(data.message || 'The price server had a problem');
       }
@@ -389,7 +422,14 @@
 
   $('refresh').onclick = () => sync({ manual: true });
   $('finish').onclick = finishOrder;
-  $('clear').onclick = () => { cart = {}; save(CART_KEY, cart); render(); sync(); };
+  $('clear').onclick = () => {
+    cart = {};
+    save(CART_KEY, cart);
+    const note = applyHeld();
+    render();
+    if (note) showStatus(note);
+    sync();
+  };
   $('signout').onclick = () => {
     window.google?.accounts?.id.disableAutoSelect();
     forgetPrices();
@@ -406,6 +446,7 @@
   window.addEventListener('online', autoCheck);
   setInterval(() => { if (Date.now() - lastCheck >= AUTO_CHECK_MS) autoCheck(); }, 5000);
 
+  applyHeld();
   render();
   readLink();
   if (!configured) sync();

@@ -1,6 +1,6 @@
 # Host your own BBQ Checkout
 
-Use this if you don't want to rely on the owner of the shared app. Most schools
+Use this if you don't want to rely on the owner of the shared app. Most groups
 can use the simpler [shared app](README.md).
 
 With your own copy, volunteers install from **your** web address, sign in
@@ -74,7 +74,7 @@ Open **your own** setup page:
 `https://YOUR-USERNAME.github.io/bbq-checkout/app/setup.html`
 
 Follow it from start to finish, including the phone tests. Use the script,
-school link and poster made by **your** page. Ignore its link to host your own
+group link and poster made by **your** page. Ignore its link to host your own
 copy: you've done that.
 
 ## Moving from the shared app
@@ -84,7 +84,7 @@ You can keep the same sheet and sales history.
 3. On your setup page, make a new script. In your **existing** Apps Script
    project, replace the code with it, add your existing `WEB_APP_URL` line, run
    `setup`, then Deploy > Manage deployments > edit > **New version**.
-4. Enter your `/exec` address on your setup page to get your **new** school
+4. Enter your `/exec` address on your setup page to get your group's **new**
    link and poster.
 5. Ask volunteers to remove the old app, install from your link and sign in.
 
@@ -105,12 +105,12 @@ Moving or renaming the folder makes phones start fresh.
 ---
 
 ## Maintaining a shared app
-This section is for a host whose app other schools use, including the owner of
+This section is for a host whose app other groups use, including the owner of
 https://rmanger.github.io.
 
 **One-off:** complete steps 2 to 4 above with your own address. For
 rmanger.github.io, `appOrigin` is already filled in, so add the client ID. Then
-set up your own school on the setup page and do all the phone tests before
+set up your own group on the setup page and do all the phone tests before
 inviting others. To use these files for another shared site, also change the
 links in `README.md` and `app/setup.html`.
 
@@ -124,27 +124,27 @@ links in `README.md` and `app/setup.html`.
 Update both pages whenever the app's data handling changes.
 
 **Your responsibilities**
-- Every school depends on your Google project and client ID. Don't delete them.
+- Every group depends on your Google project and client ID. Don't delete them.
 - Code served from your domain, **including your other apps**, can access this
   app's phone data and sign-ins. Protect your account and publish only code you
   trust.
-- A bad app update affects every school. A harmful change to the script
-  template affects schools that install it. Describe your changes in your
-  commits so schools can check them.
-- School scripts don't update themselves. Keep the app working with older
-  scripts, or tell schools to update first.
+- A bad app update affects every group. A harmful change to the script
+  template affects groups that install it. Describe your changes in your
+  commits so groups can check them.
+- Groups' scripts don't update themselves. Keep the app working with older
+  scripts, or tell groups to update first.
 - Other apps on your domain must not clear caches or storage they don't own.
-- Keep `apps-script/Code.gs` blank. The setup page fills in each school's copy
+- Keep `apps-script/Code.gs` blank. The setup page fills in each group's copy
   in their browser.
 
-**How schools are kept separate**
-- A school link ends in `#school=ID`, the ID of its web app. The app sends
-  school data only to `script.google.com`. No list of schools is kept.
-- Each school's sign-in, prices, order and unsent sales are stored separately.
-- Schools share one client ID, so each Google sign-in includes a
-  school-specific value (a nonce), and a script rejects another school's
+**How groups are kept separate**
+- A group link ends in `#school=ID`, the ID of its web app. The app sends
+  group data only to `script.google.com`. No list of groups is kept.
+- Each group's sign-in, prices, order and unsent sales are stored separately.
+- Groups share one client ID, so each Google sign-in includes a
+  group-specific value (a nonce), and a script rejects another group's
   sign-in. **Keep this check** in `app/school.js` and `Code.gs`.
-- Anyone can create a school. A school's script receives the sign-in details and
+- Anyone can set up a group. A group's script receives the sign-in details and
   sales sent by people who use its link, so volunteers should only use their
   organiser's link.
 
