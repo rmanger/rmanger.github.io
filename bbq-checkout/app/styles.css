@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827;
+  padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; }
+button:disabled { opacity: .4; cursor: default; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: #14532d; color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+h1 { font-size: 1.25rem; margin: 0; }
+header p { margin: 2px 0 0; font-size: .8rem; opacity: .85; }
+#refresh { background: #fff; color: #14532d; font-weight: 600; padding: 10px 14px; white-space: nowrap; }
+#status { margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: #dcfce7; }
+#status.error { background: #fee2e2; }
+main { padding: 16px; display: grid; gap: 12px; max-width: 600px; margin: auto; }
+.row { display: flex; gap: 8px; }
+.add { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px;
+  padding: 12px 16px; background: #fff; text-align: left; box-shadow: 0 1px 3px #0002; }
+.add:active { background: #dcfce7; }
+.name { flex: 1; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.price { font-size: 1.1rem; color: #4b5563; }
+.qty { min-width: 40px; padding: 6px 8px; border-radius: 20px; text-align: center; font-weight: 700;
+  background: #e5e7eb; }
+.selected .qty { background: #14532d; color: #fff; }
+.minus { width: 60px; font-size: 2rem; background: #e5e7eb; color: #111827; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -2px 10px #0002;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.total, #clear { max-width: 568px; margin: auto; }
+.total { display: flex; justify-content: space-between; align-items: baseline; }
+.total strong { font-size: 3rem; font-variant-numeric: tabular-nums; }
+#clear { display: block; width: 100%; padding: 16px; margin-top: 8px; background: #14532d; color: #fff;
+  font-size: 1.2rem; font-weight: 600; }
+[hidden] { display: none !important; }
+#auth { max-width: 568px; margin: 16px auto 0; padding: 0 16px; text-align: center; }
+#auth h2 { font-size: 1.2rem; }
+#google-button { display: flex; justify-content: center; min-height: 44px; }
+#account { text-align: center; font-size: .85rem; color: #4b5563; overflow-wrap: anywhere; padding: 0 16px; }
+#signout { background: none; color: #14532d; text-decoration: underline; padding: 10px; }

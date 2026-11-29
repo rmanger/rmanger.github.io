@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BBQ Checkout</title>
+  <meta name="theme-color" content="#14532d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">BBQ Checkout</h1>
+      <p id="updated">Prices not loaded yet</p>
+    </div>
+    <button id="refresh" type="button">&#8635; Refresh</button>
+  </header>
+  <p id="status" role="status" hidden></p>
+  <section id="auth" hidden>
+    <h2 id="auth-title"></h2>
+    <p id="auth-text"></p>
+    <div id="google-button"></div>
+  </section>
+  <main id="items"></main>
+  <p id="account" hidden><span id="email"></span> <button id="signout" type="button">Switch account</button></p>
+  <footer>
+    <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>
+    <button id="clear" type="button" disabled>New order</button>
+  </footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
