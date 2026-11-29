@@ -1,4 +1,4 @@
-// BBQ Checkout backend, one per group. Get your copy from the app's setup page.
+// Stall Tally backend, one per group. Get your copy from the app's setup page.
 // Paste into a STANDALONE project at script.google.com
 // (not Extensions > Apps Script inside the sheet, or sheet editors could change
 // this code, which runs as you).
@@ -230,7 +230,9 @@ function updateSoldColumn_(sheet) {
 // A summary of the Sales tab for the organiser. It is all formulas, so the
 // totals and charts follow sales, edits and removed rows. Phones don't write to
 // it. setup() rebuilds it.
-const DASHBOARD_TITLE = 'BBQ Checkout sales dashboard';
+const DASHBOARD_TITLE = 'Stall Tally sales dashboard';
+// Titles from earlier versions, so setup() can still rebuild those tabs.
+const OLD_DASHBOARD_TITLES = ['BBQ Checkout sales dashboard'];
 const DASHBOARD_ROWS = 1000;
 
 function createDashboard_(sheet) {
@@ -239,7 +241,8 @@ function createDashboard_(sheet) {
   if (tab) {
     // A tab with this name that the script didn't make is left alone.
     const used = tab.getLastRow() > 0 || tab.getCharts().length > 0;
-    if (used && String(tab.getRange('A1').getValues()[0][0]) !== DASHBOARD_TITLE) {
+    const found = String(tab.getRange('A1').getValues()[0][0]);
+    if (used && found !== DASHBOARD_TITLE && OLD_DASHBOARD_TITLES.indexOf(found) < 0) {
       console.log('Dashboard not made: your sheet has its own "' + name +
         '" tab. Rename it, then run setup again.');
       return;
@@ -476,8 +479,8 @@ function requestAccess_(sheet, email) {
     if (count >= SETTINGS.MAX_REQUEST_EMAILS_PER_DAY) return 'failed';
     try {
       MailApp.sendEmail(SETTINGS.ADMIN_EMAIL,
-        'BBQ Checkout access request: ' + email,
-        email + ' is asking for access to the BBQ Checkout prices.\n\n' +
+        'Stall Tally access request: ' + email,
+        email + ' is asking for access to the Stall Tally prices.\n\n' +
         'To approve: open the sheet, tap Share, and add this exact address as a Viewer:\n' +
         email + '\n\n' + sheet.getUrl() + '\n\n' +
         'If you don\'t recognise this person, ignore this email. They get no access.');

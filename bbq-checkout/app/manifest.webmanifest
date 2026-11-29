@@ -1,7 +1,7 @@
 {
-  "name": "BBQ Checkout",
-  "short_name": "BBQ Till",
-  "description": "Checkout totals for a BBQ stall",
+  "name": "Stall Tally",
+  "short_name": "Stall Tally",
+  "description": "Quick order totals for volunteer stalls",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
-# BBQ Checkout
+# Stall Tally
 
-A checkout for BBQ stalls run by a school, Scouts, Girl Guides or any other
+A checkout for stalls run by a school, Scouts, Girl Guides or any other
 group. Volunteers tap items, see the total and tap **Finish**, which records the
 items sold.
 
@@ -9,7 +9,7 @@ payments. It doesn't take, process or check them, and a recorded sale doesn't
 show that anyone has paid.
 
 **Not a replacement for payment systems.** Some payment systems already include a
-calculator like this one. BBQ Checkout isn't intended to replace them at all. It
+calculator like this one. Stall Tally isn't intended to replace them at all. It
 is only intended for use where no such system is available, at points of sale
 that use cash or tokens. The organiser chooses whether prices and totals are
 shown in **money or tokens**. The app doesn't issue, hold, redeem or check
@@ -30,7 +30,7 @@ need to trust them:
 - Their setup page supplies your script. It runs in your Google account with
   access to your sheets and can send email.
 
-Using a Google account **only for the BBQ**, with no other files or personal
+Using a Google account **only for the stall**, with no other files or personal
 email, limits what could be affected.
 
 Read the shared app's
@@ -66,14 +66,14 @@ tokens. To change between money and tokens later, follow the steps on the setup
 page. Do it between events. Prices aren't converted.
 
 ## For volunteers
-Use the link or QR code **from your own BBQ organiser**, and do this before the
+Use the link or QR code **from your own stall organiser**, and do this before the
 day.
 - **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
   screen).
 - **iPhone:** open it in Safari, tap **Copy group link**, then Share >
   **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
 
-Open **BBQ Till** and sign in with Google. If you don't have access yet, your
+Open **Stall Tally** and sign in with Google. If you don't have access yet, your
 organiser is emailed a request. Once they share the sheet with you, prices load
 while the app is open. Before the day, check it shows **Ready for offline use**
 under the heading.

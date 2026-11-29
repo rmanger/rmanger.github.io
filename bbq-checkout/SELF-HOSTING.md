@@ -1,6 +1,6 @@
-# Host your own BBQ Checkout
+# Host your own Stall Tally
 
-BBQ Checkout is for calculation only and in no way connected to the taking of
+Stall Tally is for calculation only and in no way connected to the taking of
 payments. Some payment systems already include a calculator like this one. This
 app isn't intended to replace them at all. It is only intended for use where no
 such system is available, at points of sale that use cash or tokens.
@@ -16,7 +16,7 @@ change it. Your app doesn't load code or data from the original site.
 still rely on Google, your web host and whoever can publish to your site.
 
 ## What you need
-- A Google account. One used only for the BBQ is safest.
+- A Google account. One used only for the stall is safest.
 - A free GitHub account, or another HTTPS web host.
 
 ## 1. Get a copy and check it
@@ -163,6 +163,10 @@ handling changes.
   organiser's link.
 
 ## What's in the folder
+
+The app was first called BBQ Checkout. The folder name `bbq-checkout` and some
+names in the code (such as `BBQ_CONFIG`) are kept so existing group links,
+sign-ins and sales saved on phones keep working. Leave them as they are.
 | File | Purpose |
 |---|---|
 | `app/index.html`, `app.js`, `styles.css` | The checkout, including previous orders |

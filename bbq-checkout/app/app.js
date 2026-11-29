@@ -359,7 +359,7 @@
     const ok = Array.isArray(data.items) && data.items.length && data.items.every((i) =>
       i && typeof i.name === 'string' && i.name && Number.isInteger(i.cents) && i.cents >= 0);
     if (!ok) throw new Error('The price server sent a bad price list');
-    return { title: String(data.title || 'BBQ Stall'),
+    return { title: String(data.title || 'Stall'),
       unit: data.unit === 'tokens' ? 'tokens' : 'money',
       items: data.items.map(({ name, cents }) => ({ name, cents })) };
   }
@@ -499,7 +499,7 @@
     $('auth-title').textContent = pending ? 'Waiting for access' : 'Sign in to get prices';
     $('auth-text').textContent = pending
       ? `${auth.email} can't see the price sheet yet. Once your organiser shares it with you, prices load automatically while this app is open.`
-      : 'Only sign in if your group link came from your BBQ organiser. Use the Google account they should share the price sheet with.';
+      : 'Only sign in if your group link came from your stall organiser. Use the Google account they should share the price sheet with.';
     $('google-button').hidden = !signedOut;
     $('school-tools').hidden = !school;
     if (!school || choosing) $('auth').hidden = true;
@@ -514,7 +514,7 @@
     menu = null;
     cart = {};
     try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(CART_KEY); } catch {}
-    $('title').textContent = 'BBQ Checkout';
+    $('title').textContent = 'Stall Tally';
     $('updated').textContent = 'Prices not loaded yet';
   }
 
@@ -533,8 +533,8 @@
       : switching ? 'Change group' : 'Connect to your group';
     const waiting = unsent().length;
     $('connect-text').textContent = offered && switching
-      ? 'This link is for a different group. Only switch if it came from your BBQ organiser.'
-      : 'Open the link or scan the QR code from your BBQ organiser, or paste the link here.';
+      ? 'This link is for a different group. Only switch if it came from your stall organiser.'
+      : 'Open the link or scan the QR code from your stall organiser, or paste the link here.';
     if (switching && waiting) {
       $('connect-text').textContent += ` You have ${waiting} unsent ${waiting === 1 ? 'sale' : 'sales'}. They stay on this phone and only send after you switch back to this group.`;
     }
