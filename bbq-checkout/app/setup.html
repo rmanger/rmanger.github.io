@@ -84,7 +84,7 @@
       access to your sheets, sending email and connecting to Google. Google may
       warn that the app is unverified because the script is in your account.
       The log should say <code>Setup OK</code>. Your sheet now has <code>Prices</code>
-      (with example items) and <code>Sales</code> tabs.</li>
+      (with example items), <code>Sales</code> and <code>Dashboard</code> tabs.</li>
     <li>Click <b>Deploy &gt; New deployment</b>, type <b>Web app</b>. Execute as
       <b>Me</b>. Who has access: <b>Anyone</b>. Copy the address ending in
       <code>/exec</code>.</li>
@@ -134,7 +134,8 @@
     <li>With an account that doesn't have the sheet, check you get the request email.</li>
     <li>Share the sheet with it. Within about a minute the open app should show prices.</li>
     <li>Change a price on the <code>Prices</code> tab and tap Refresh.</li>
-    <li>Finish an order and check the <code>Sales</code> tab and <code>sold</code> counts.</li>
+    <li>Finish two orders and check the <code>Sales</code> tab, <code>sold</code> counts,
+      and that the totals and all three charts on <code>Dashboard</code> match.</li>
     <li>In <b>Previous orders</b>, edit that order. Check <code>Sales</code> shows the edit
       linked to it, and the <code>sold</code> counts have changed.</li>
     <li>Check the app shows <b>Ready for offline use</b>. Turn on flight mode and reopen
@@ -162,6 +163,15 @@
       tap <b>Previous orders</b>, then <b>Edit</b>. Change the items and tap <b>Save changes</b>.
       The app shows the difference in the total; collect or give back money or tokens
       separately. Removing every item cancels the order.</li>
+    <li><b>Dashboard:</b> open the <code>Dashboard</code> tab to see total sales, items
+      sold, orders finished and the time of the last sale or change. Charts show the total
+      over time (by half hour) and each item's quantity and sales. It follows the
+      <code>Sales</code> tab, so sales still waiting on phones aren't included. Edits count
+      as changes to the totals; an order cancelled by an edit still counts under orders
+      finished. Anyone you share the sheet with can see it. Don't type in it or rename the
+      <code>Sales</code> tab. Running <code>setup</code> rebuilds it, replacing any changes
+      you made to it. If the times look wrong, check the sheet's time zone under
+      File &gt; Settings.</li>
     <li><b>Edits on <code>Sales</code>:</b> earlier rows stay as they were. Each edit has its own
       order id, <code>Yes</code> under <code>edit</code>, and the order it changes under
       <code>edit of order</code> (for a second edit, that's the first edit). Its rows show only
@@ -212,8 +222,11 @@
       deployment changes your group link.</li>
     <li><b>"Your order change isn't in the sheet yet":</b> your script is older than the app.
       Follow <b>Script updates</b> below. The change waits on the phone until then.</li>
-    <li><b>Script updates:</b> the app updates itself, your script doesn't. If asked to update it,
-      send waiting sales first, copy a new script from step 2, add your <code>WEB_APP_URL</code>
+    <li><b>No <code>Dashboard</code> tab:</b> a script set up before the dashboard was added
+      needs updating, as below. If the log says your sheet has its own
+      <code>Dashboard</code> tab, rename that tab and run <code>setup</code> again.</li>
+    <li><b>Script updates:</b> the app updates itself, your script doesn't. To get script
+      changes, or if asked to update it, send waiting sales first, copy a new script from step 2, add your <code>WEB_APP_URL</code>
       line, run <code>setup</code> and publish a New version.</li>
     <li><b>Sign every phone out:</b> delete <code>SESSION_SECRET</code> in the script's Project
       Settings &gt; Script properties. Sign-in otherwise lasts 30 days from the last successful check.</li>

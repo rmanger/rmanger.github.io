@@ -15,13 +15,15 @@ const SETTINGS = {
   UNIT: 'PASTE_UNIT',                 // 'money' or 'tokens'; chosen on the setup page
   TAB: 'Prices',
   SALES_TAB: 'Sales',                // created automatically
+  DASHBOARD_TAB: 'Dashboard',         // totals and charts; created by setup()
   SESSION_DAYS: 30,
   REQUEST_REPEAT_HOURS: 24,           // at most one email per person in this time
   MAX_REQUEST_EMAILS_PER_DAY: 30      // stops strangers flooding your inbox
 };
 
 // Run once from the editor. Grants permissions and prepares your sheet.
-// Safe to run again: it never overwrites an existing price list.
+// Safe to run again: it never overwrites an existing price list or sales.
+// It does rebuild the dashboard it made.
 function setup() {
   const blank = ['SHEET_ID', 'ADMIN_EMAIL', 'CLIENT_ID', 'APP_URL', 'UNIT'].filter(function (key) {
     return /PASTE_/.test(SETTINGS[key]);
@@ -37,6 +39,12 @@ function setup() {
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.fetch('https://www.googleapis.com/discovery/v1/apis', { muteHttpExceptions: true });
   console.log('Setup OK');
+  try {
+    createDashboard_(sheet);
+  } catch (error) {
+    console.error(error && error.stack || error);
+    console.log('The dashboard could not be made: ' + error.message + '. Prices and sales still work.');
+  }
   const id = deploymentId_(SETTINGS.WEB_APP_URL);
   if (id) {
     console.log('Volunteer link: ' + SETTINGS.APP_URL + '#school=' + id);
@@ -216,6 +224,101 @@ function updateSoldColumn_(sheet) {
     tab.getRange(r + 1, s + 1).setFormula('=SUMPRODUCT((' + ref + '$D:$D=' +
       columnLetter_(n + 1) + (r + 1) + ')*1, ' + ref + '$E:$E)');
   }
+}
+
+// ---- Dashboard ----
+// A summary of the Sales tab for the organiser. It is all formulas, so the
+// totals and charts follow sales, edits and removed rows. Phones don't write to
+// it. setup() rebuilds it.
+const DASHBOARD_TITLE = 'BBQ Checkout sales dashboard';
+const DASHBOARD_ROWS = 1000;
+
+function createDashboard_(sheet) {
+  const name = SETTINGS.DASHBOARD_TAB;
+  let tab = sheet.getSheetByName(name);
+  if (tab) {
+    // A tab with this name that the script didn't make is left alone.
+    const used = tab.getLastRow() > 0 || tab.getCharts().length > 0;
+    if (used && String(tab.getRange('A1').getValues()[0][0]) !== DASHBOARD_TITLE) {
+      console.log('Dashboard not made: your sheet has its own "' + name +
+        '" tab. Rename it, then run setup again.');
+      return;
+    }
+    tab.getCharts().forEach(function (chart) { tab.removeChart(chart); });
+    tab.clear();
+  } else {
+    tab = sheet.insertSheet(name);
+  }
+  const short = DASHBOARD_ROWS - tab.getMaxRows();
+  if (short > 0) tab.insertRowsAfter(tab.getMaxRows(), short);
+
+  const tokens = SETTINGS.UNIT === 'tokens';
+  const unit = tokens ? 'tokens' : '$';
+  const amount = tokens ? '#,##0' : '$#,##0.00';
+  // Whole columns, so deleting rows on Sales doesn't break the formulas.
+  const sales = "'" + SETTINGS.SALES_TAB.replace(/'/g, "''") + "'!";
+  const col = function (letter) { return sales + letter + ':' + letter; };
+
+  tab.getRange('A1').setValue(DASHBOARD_TITLE).setFontWeight('bold').setFontSize(16);
+  tab.getRange('A2').setValue("Recorded sales only, not proof of payment. " +
+    "Sales still waiting on phones aren't included.");
+
+  tab.getRange('A4:A7').setValues([['Total sales (' + unit + ')'], ['Items sold'],
+    ['Orders finished'], ['Last sale or change']]).setFontWeight('bold');
+  tab.getRange('B4').setFormula('=SUM(' + col('G') + ')').setNumberFormat(amount).setFontSize(18);
+  tab.getRange('B5').setFormula('=SUM(' + col('E') + ')').setNumberFormat('#,##0');
+  // Each order once. Edits have their own ids, so they're left out; an order
+  // cancelled by an edit is still counted.
+  tab.getRange('B6').setFormula('=IFERROR(COUNTUNIQUE(FILTER(' + col('A') + ', ' + col('A') +
+    '<>"", ' + col('H') + '<>"Yes", ROW(' + col('A') + ')>1)), 0)').setNumberFormat('#,##0');
+  tab.getRange('B7').setFormula('=IF(COUNT(' + col('B') + ')=0, "None yet", MAX(' + col('B') + '))')
+    .setNumberFormat('d mmm h:mm am/pm');
+
+  // Tables the charts are drawn from.
+  tab.getRange('A9').setValue('By item').setFontWeight('bold');
+  tab.getRange('A10:C10').setValues([['Item', 'Quantity', 'Sales (' + unit + ')']])
+    .setFontWeight('bold');
+  tab.getRange('A11').setFormula('=IFERROR(QUERY(' + sales + 'D:G, "select D, sum(E), sum(G) ' +
+    "where D is not null group by D order by D label D '', sum(E) '', sum(G) ''" + '", 1))');
+  tab.getRange('E9').setValue('Total over time, by half hour').setFontWeight('bold');
+  tab.getRange('E10:F10').setValues([['By', 'Total so far (' + unit + ')']]).setFontWeight('bold');
+  // The end of each half hour that had a sale, then everything sold before it.
+  tab.getRange('E11').setFormula('=IFERROR(SORT(UNIQUE(ARRAYFORMULA((INT(FILTER(' + col('B') +
+    ', ISNUMBER(' + col('B') + ')) * 48) + 1) / 48))))');
+  tab.getRange('F11').setFormula('=ARRAYFORMULA(IF(E11:E' + DASHBOARD_ROWS + '="", , SUMIF(' +
+    col('B') + ', "<"&E11:E' + DASHBOARD_ROWS + ', ' + col('G') + ')))');
+
+  const rows = DASHBOARD_ROWS - 10;
+  tab.getRange(11, 2, rows, 1).setNumberFormat('#,##0');
+  tab.getRange(11, 3, rows, 1).setNumberFormat(amount);
+  tab.getRange(11, 5, rows, 1).setNumberFormat('ddd h:mm am/pm');
+  tab.getRange(11, 6, rows, 1).setNumberFormat(amount);
+  [190, 100, 110, 30, 130, 150].forEach(function (width, i) { tab.setColumnWidth(i + 1, width); });
+  tab.setFrozenRows(2);
+
+  // Charts sit to the right of the tables. Item ranges cover the largest price list.
+  const lastItem = 10 + MAX_LINES;
+  addChart_(tab, Charts.ChartType.LINE, ['E10:F' + DASHBOARD_ROWS], 4,
+    'Total sales over time (' + unit + ')', { pointSize: 5 });
+  addChart_(tab, Charts.ChartType.BAR, ['A10:B' + lastItem], 23, 'Quantity sold by item', {});
+  addChart_(tab, Charts.ChartType.BAR, ['A10:A' + lastItem, 'C10:C' + lastItem], 42,
+    'Sales by item (' + unit + ')', {});
+  console.log('Dashboard ready on the "' + name + '" tab.');
+}
+
+// The first column of the first range labels the chart.
+function addChart_(tab, type, ranges, row, title, options) {
+  const builder = tab.newChart().setChartType(type);
+  ranges.forEach(function (range) { builder.addRange(tab.getRange(range)); });
+  builder.setMergeStrategy(Charts.ChartMergeStrategy.MERGE_COLUMNS)
+    .setNumHeaders(1)
+    .setPosition(row, 8, 0, 0)
+    .setOption('title', title)
+    .setOption('legend', { position: 'none' })
+    .setOption('width', 600)
+    .setOption('height', 350);
+  Object.keys(options).forEach(function (key) { builder.setOption(key, options[key]); });
+  tab.insertChart(builder.build());
 }
 
 // Text from a phone must never be treated as a spreadsheet formula.

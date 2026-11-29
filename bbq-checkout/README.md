@@ -51,7 +51,7 @@ accounts managed by an organisation may block the access the app needs.
    **choose money or tokens**, then copy your script into a new project at
    script.google.com. Don't create it from the sheet's Extensions menu.
 3. **Prepare:** run `setup` and approve access. It adds `Prices` (with example
-   items) and `Sales` tabs.
+   items), `Sales` and `Dashboard` tabs.
 4. **Deploy:** deploy as a **Web app**, executing as **Me**, with access
    **Anyone**. The script only gives prices to you and people your sheet is
    shared with.
@@ -97,6 +97,13 @@ under the heading.
   the sheet, and **No connection** if the phone is offline or its last try
   failed. It also asks the browser not to clear saved data by itself. The
   browser may refuse, and some ask you first.
+
+## Sales dashboard
+The `Dashboard` tab in your sheet shows total sales, items sold and orders
+finished, with charts of the total over time and each item's quantity and sales.
+It follows the `Sales` tab, so it doesn't include sales still waiting on phones.
+Anyone the sheet is shared with can see it. If your script was set up before the
+dashboard was added, update it (see **Script updates** on the setup page).
 
 The [setup page](https://rmanger.github.io/bbq-checkout/app/setup.html) also
 covers approving and removing volunteers, sales records, starting a new event
