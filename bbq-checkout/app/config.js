@@ -4,5 +4,5 @@ window.BBQ_CONFIG = {
   // The address the app is served from: no folder path, no trailing slash.
   appOrigin: 'https://rmanger.github.io',
   // The host's own Google sign-in ID. Ends in .apps.googleusercontent.com
-  googleClientId: 'PASTE_OAUTH_CLIENT_ID'
+  googleClientId: '184798850829-brb0tpdidsr70svqlfg90up31rl9tl4p.apps.googleusercontent.com'
 };

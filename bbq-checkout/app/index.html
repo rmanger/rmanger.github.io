@@ -28,7 +28,6 @@
   <p id="status" role="status" hidden></p>
   <section id="connect" hidden>
     <p>BBQ Checkout is for BBQ stalls run by schools, Scouts, Girl Guides and other groups: tap items to get the total, and record sales in your group's Google Sheet.</p>
-    <p class="notice"><b>For calculation only.</b> This app is in no way connected to the taking of payments. It doesn't take, process or check any payment, so collect and check money or tokens separately. <b>Finish</b> only records the items in your group's Google Sheet. It doesn't show that anyone has paid.</p>
     <h2 id="connect-title">Connect to your school</h2>
     <p id="connect-text"></p>
     <form id="connect-form">
@@ -39,11 +38,6 @@
     <p id="connect-confirm" hidden><button type="button" id="connect-yes" class="primary">Switch school</button></p>
     <button type="button" id="connect-cancel" class="link" hidden>Cancel</button>
     <p id="connect-help"><a href="setup.html">Organising a BBQ? Set up your school</a></p>
-    <div id="about">
-      <h2>About this app</h2>
-      <p>This app began when I was volunteering at a school BBQ. There were only a few items, but after two hours of doing &ldquo;head maths&rdquo;, it became challenging to keep up with it all. That sparked the idea for an app to make it all simple: tap each item and the total is worked out for you.</p>
-      <p>It also handles price changes during the day. If the organiser decides to drop a price from $3.50 to $3.00, or even $2.00, to sell more, they just change it in the Google Sheet. Phones that are signed in, online and have the app open check for new prices automatically, usually about once a minute, with no need to tap Refresh. If an order is underway, new prices received by the phone apply once it's finished or cleared. A phone with no reception updates once it's back online.</p>
-    </div>
   </section>
   <section id="auth" hidden>
     <h2 id="auth-title"></h2>
@@ -56,7 +50,7 @@
     <button type="button" id="copy-link" class="link">Copy school link</button>
     <button type="button" id="change-school" class="link">Change school</button>
   </p>
-  <p id="legal"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+  <p id="legal"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
   <footer>
     <p id="no-payments">For calculation only. Not connected to payments.</p>
     <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>

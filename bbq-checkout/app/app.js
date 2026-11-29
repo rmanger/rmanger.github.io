@@ -278,7 +278,6 @@
     $('connect-confirm').hidden = !offered;
     $('connect-cancel').hidden = !switching;
     $('connect-help').hidden = switching;
-    $('about').hidden = switching;
   }
 
   function useSchool(id) {
