@@ -1,89 +1,76 @@
-# BBQ Checkout (private Google Sheet)
+# BBQ Checkout
 
-Phone app > your Apps Script (runs as you) > your private sheet.
-The sheet's Share list controls who gets prices.
+A checkout for school BBQ stalls. Volunteers tap items, see the total and tap
+**Finish**. It records sales but does not take payments.
 
-Do the steps in order. A personal Gmail account is simplest: school or work
-accounts may block the "Anyone" option in step 4.
+**The quickest way to use it:** volunteers install the shared app from this
+site, and your school uses **its own Google Sheet** for prices, access and
+sales. You don't need GitHub, web hosting or a Google sign-in ID.
 
-## 1. Sheet
-Create a Google Sheet. Its file name becomes the app heading (e.g. School BBQ).
-Rename the tab to `Prices` and enter:
+> **Don't want to rely on this site's owner?**
+> [Host your own copy instead](SELF-HOSTING.md).
 
-| name    | price |
-|---------|-------|
-| Sausage | 5.00  |
-| Drink   | 2.00  |
-| Water   | 1.00  |
+## Before you choose
+With the shared app, you don't share your sheet with the site owner, but you do
+need to trust them:
+- Their app, on volunteers' phones, handles sign-ins, prices and sales.
+  Updates reach every school.
+- Their setup page supplies your script. It runs in your Google account with
+  access to your sheets and can send email.
 
-Leave General access on **Restricted**. Copy the sheet ID from its URL
-(between `/d/` and `/edit`).
+Using a Google account **only for the BBQ**, with no other files or personal
+email, limits what could be affected.
 
-## 2. Host the app
-Upload everything in the `app` folder to an HTTPS host. For GitHub Pages:
-new repository (e.g. `bbq`), upload the files to its top level, then
-Settings > Pages > Deploy from a branch > `main`, `/ (root)`.
-Your address is `https://YOUR-USERNAME.github.io/bbq/`.
+## Set up your school
 
-## 3. Google sign-in client ID
-At https://console.cloud.google.com:
-1. Create a project.
-2. Open **Google Auth Platform**. Set up the app name and contact email, with
-   audience **External**.
-3. Clients > Create client > **Web application**.
-4. Under **Authorised JavaScript origins** add `https://YOUR-USERNAME.github.io`
-   (no path, no trailing slash). No redirect URI or client secret is needed.
-5. Copy the client ID.
-6. Under Audience, publish the app (In production). It only uses basic sign-in
-   (identity and email). If left in Testing, add each volunteer as a test user.
+**Start here: https://rmanger.github.io/bbq-checkout/app/setup.html**
 
-## 4. Apps Script
-1. At https://script.google.com create a **New project**. Create it there,
-   NOT from the sheet's Extensions menu, so sheet editors can't change code
-   that runs as you.
-2. Replace `Code.gs` with `apps-script/Code.gs`.
-3. Fill in `SHEET_ID`, `CLIENT_ID` and `ADMIN_EMAIL` at the top, then save.
-4. Select the `setup` function, click Run, and approve the permissions (your
-   sheets, sending email, connecting to Google). Google may warn that the app
-   is unverified because it is your own script. The log should say `Setup OK`.
-5. Deploy > New deployment > Web app. Execute as **Me**. Who has access
-   **Anyone**. Copy the URL ending in `/exec`.
+The setup page builds your script and walks you through each step. You need a
+computer and a Google account. A personal Gmail account is likely simplest, as
+school-managed accounts may block the access the app needs.
 
-After any later code change: Deploy > Manage deployments > edit > Version:
-**New version**. This keeps the same URL.
+1. **Sheet:** create a blank Google Sheet. Its name becomes the app heading.
+   Leave General access on **Restricted**.
+2. **Script:** on the setup page, enter your sheet's address and your email,
+   then copy your script into a new project at script.google.com. Don't create
+   it from the sheet's Extensions menu.
+3. **Prepare:** run `setup` and approve access. It adds `Prices` (with example
+   items) and `Sales` tabs.
+4. **Deploy:** deploy as a **Web app**, executing as **Me**, with access
+   **Anyone**. The script only gives prices to you and people your sheet is
+   shared with.
+5. **Connect:** paste the `/exec` address into the setup page. Add the line it
+   gives you to your script, publish a **New version**, and check the
+   connection.
+6. **Share:** copy your school link and print your QR poster.
+7. **Test:** do the phone tests on the setup page before inviting volunteers.
 
-## 5. Connect the app
-Put the `/exec` URL and client ID into `config.js` and upload it again.
+Your prices go on the `Prices` tab, one item per row.
 
-## 6. Test before the day
-On an iPhone and an Android phone, if volunteers use both:
-1. Open the address in Safari or Chrome, then Add to Home Screen.
-2. Open it from the icon and sign in there.
-3. With an account that does NOT have the sheet: check you get the email.
-4. Share the sheet with that address as Viewer. Within about a minute the
-   open app should load prices.
-5. Change a price and tap Refresh.
-6. Try flight mode: the saved prices should still work.
+## For volunteers
+Use the link or QR code **from your own BBQ organiser**, and do this before the
+day.
+- **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
+  screen).
+- **iPhone:** open it in Safari, tap **Copy school link**, then Share >
+  **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
 
-If Google sign-in fails in the home screen icon on a phone, use the app in the
-browser tab instead and report the problem so it can be fixed.
+Open **BBQ Till** and sign in with Google. If you don't have access yet, your
+organiser is emailed a request. Once they share the sheet with you, prices load
+while the app is open.
 
-## Day to day
-- **Approve:** open the sheet from the email > Share > add that address as
-  **Viewer**. Use Viewer unless they should change prices.
-- **Remove:** remove them from Share. Their phone clears the prices at its
-  next successful check. A phone that stays offline keeps its saved copy.
-- Share with individual email addresses. Google Groups and "Anyone with the
-  link" are not recognised by the script.
-- **Change prices:** edit the sheet.
-- **Auto update:** the app checks when opened, when you return to it, when it
-  reconnects, and about every minute while on screen. It waits while an order
-  is open, so tap New order when finished. Refresh checks immediately and does
-  apply new prices to an open order.
-- **Requests:** Refresh or sign-in sends one, at most once per person per 24
-  hours (30 emails per day in total). Automatic checks never send email. Check
-  spam if one is missing.
-- Sign-in lasts 30 days from the last successful check.
-- To sign every phone out, delete `SESSION_SECRET` in the script's
-  Project Settings > Script properties.
-- Totals only: no sales history or payments.
+## At the stall
+- Tap items, then **Finish** once paid. **Clear** doesn't count the order.
+- With no reception, sales are saved on the phone. **Before packing up, open
+  the app online on every phone until "waiting to send" disappears.** Clearing
+  browser data or removing the app can lose unsent sales.
+
+The [setup page](https://rmanger.github.io/bbq-checkout/app/setup.html) also
+covers approving and removing volunteers, sales records, starting a new event
+and fixing problems.
+
+## Which guide?
+| You want to | Read |
+|---|---|
+| Use the shared app with your own sheet (default) | This page |
+| Host the app yourself, or maintain this site | [SELF-HOSTING.md](SELF-HOSTING.md) |

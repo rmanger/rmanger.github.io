@@ -35,3 +35,20 @@ footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-sh
 #google-button { display: flex; justify-content: center; min-height: 44px; }
 #account { text-align: center; font-size: .85rem; color: #4b5563; overflow-wrap: anywhere; padding: 0 16px; }
 #signout { background: none; color: #14532d; text-decoration: underline; padding: 10px; }
+#install { max-width: 568px; margin: 12px auto 0; padding: 12px 16px; background: #fef3c7; text-align: center; }
+#install p { margin: 0 0 8px; }
+#install button { padding: 10px 16px; }
+#install-button { background: #14532d; color: #fff; font-weight: 600; margin-right: 8px; }
+body { padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
+.actions { display: flex; gap: 12px; max-width: 568px; margin: 8px auto 0; }
+.actions button { padding: 16px; font-size: 1.2rem; font-weight: 600; }
+.actions #clear { flex: 1; width: auto; margin: 0; background: #e5e7eb; color: #111827; }
+#finish { flex: 2; background: #14532d; color: #fff; }
+#unsent { max-width: 568px; margin: 0 auto; font-size: .85rem; color: #92400e; font-weight: 600; text-align: right; }
+#connect { max-width: 568px; margin: 16px auto 0; padding: 0 16px; text-align: center; }
+#connect h2 { font-size: 1.2rem; }
+#connect input { width: 100%; font: inherit; padding: 14px; border: 1px solid #9ca3af; border-radius: 12px; }
+.primary { margin-top: 8px; padding: 14px 24px; background: #14532d; color: #fff; font-weight: 600; }
+.link { background: none; color: #14532d; text-decoration: underline; padding: 10px; }
+#connect a { color: #14532d; }
+#school-tools { text-align: center; margin: 0; }

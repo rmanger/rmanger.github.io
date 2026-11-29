@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up BBQ Checkout for your school</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; color: #111827; max-width: 680px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.7rem; line-height: 1.2; }
+    h2 { font-size: 1.25rem; margin-top: 2em; border-top: 1px solid #d1d5db; padding-top: 1em; }
+    label { display: block; font-weight: 600; margin-top: 12px; }
+    input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #9ca3af; border-radius: 8px; }
+    textarea { font: 12px monospace; height: 160px; }
+    button { font: inherit; font-weight: 600; margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 8px; background: #14532d; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .4; }
+    a { color: #14532d; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    .note { background: #fef3c7; padding: 10px 14px; border-radius: 8px; }
+    .message { font-weight: 600; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Set up BBQ Checkout for your school</h1>
+  <p>Your volunteers install the app from this website. Your prices and sales
+  live in <b>your own Google Sheet</b>, read and written by a small script that
+  runs in <b>your Google account</b>. You don't share the sheet with the website
+  owner, and you don't need GitHub.</p>
+  <p class="note">The website owner supplies the app and its Google sign-in.
+  The app on volunteers' phones handles their sign-ins, prices and sales, and
+  app updates apply to every school. Only continue if you trust the owner.</p>
+  <p><b>Don't want to rely on the website owner?</b>
+  <a href="https://github.com/rmanger/rmanger.github.io/blob/main/bbq-checkout/SELF-HOSTING.md" target="_blank" rel="noopener">Host your own copy instead</a>.</p>
+  <p id="not-ready" class="note" hidden>Schools can't connect through this site
+  yet. Its host needs to put their own Google sign-in ID and this site's address
+  in <code>config.js</code>.</p>
+
+  <p><b>You need</b> a computer and a Google account. A personal Gmail account is
+  likely simplest: school-managed accounts may block the "Anyone" option in
+  step 3. Consider an account your committee controls, so it can be handed on.</p>
+
+  <h2>1. Make your sheet</h2>
+  <p>Create a <a href="https://sheets.new" target="_blank" rel="noopener">new blank Google Sheet</a>.
+  Name it what the app should show, such as <i>Hilltop School BBQ</i>. Leave
+  General access on <b>Restricted</b>. You don't need to type anything in it.</p>
+
+  <h2>2. Get your script</h2>
+  <p>What you type here stays in your browser. It is only used to fill in your
+  copy of the script.</p>
+  <label for="sheet">Your sheet's address</label>
+  <input id="sheet" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/...">
+  <label for="admin">Email for volunteer access requests (yours)</label>
+  <input id="admin" type="email" autocomplete="email">
+  <button type="button" id="copy-script">Copy my script</button>
+  <p id="script-message" class="message" role="status"></p>
+  <textarea id="script-text" readonly hidden aria-label="Your script"></textarea>
+
+  <h2>3. Install the script</h2>
+  <ol>
+    <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.
+      Don't use Extensions &gt; Apps Script inside the sheet, or sheet editors
+      could change code that runs as you.</li>
+    <li>Delete everything in <code>Code.gs</code>, paste your script, and save.</li>
+    <li>Choose the <code>setup</code> function and click <b>Run</b>. Approve
+      access to your sheets, sending email and connecting to Google. Google may
+      warn that the app is unverified because the script is in your account.
+      The log should say <code>Setup OK</code>. Your sheet now has <code>Prices</code>
+      (with example items) and <code>Sales</code> tabs.</li>
+    <li>Click <b>Deploy &gt; New deployment</b>, type <b>Web app</b>. Execute as
+      <b>Me</b>. Who has access: <b>Anyone</b>. Copy the address ending in
+      <code>/exec</code>.</li>
+  </ol>
+  <p>"Anyone" lets phones reach your script. It checks who has signed in, and
+  only gives prices to you and people you share the sheet with.</p>
+
+  <h2>4. Finish the connection</h2>
+  <label for="exec">Paste the address ending in /exec</label>
+  <input id="exec" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <p id="exec-message" class="message" role="status"></p>
+  <div id="after-exec" hidden>
+    <ol>
+      <li>In your script, replace the <code>WEB_APP_URL</code> line with this one, then save:
+        <br><code id="url-line"></code><br>
+        <button type="button" id="copy-line">Copy line</button></li>
+      <li>Click <b>Deploy &gt; Manage deployments</b>, the pencil icon, Version:
+        <b>New version</b>, then <b>Deploy</b>. The address stays the same.</li>
+      <li>Check the connection:<br><button type="button" id="check">Check connection</button>
+        <p id="check-message" class="message" role="status"></p></li>
+    </ol>
+  </div>
+
+  <h2>5. Invite volunteers</h2>
+  <div id="share" hidden>
+    <label for="link">Your school link</label>
+    <input id="link" readonly>
+    <button type="button" id="copy-link">Copy school link</button>
+    <p><a id="poster-link" target="_blank" rel="noopener">Open your QR poster to print</a></p>
+  </div>
+  <p id="share-waiting">Complete step 4 to get your school link and poster.
+  Running <code>setup</code> again in your script also shows them in its log.</p>
+  <ul>
+    <li><b>Android:</b> open your link in Chrome, then <b>Install app</b> (or ⋮ &gt; Add to Home screen).</li>
+    <li><b>iPhone:</b> open your link in Safari, tap <b>Copy school link</b>, then Share &gt;
+      <b>Add to Home Screen</b>. Open the new icon, <b>paste the link</b> and tap Connect.</li>
+    <li>If the link opens inside Facebook, Messenger or another app, choose "Open in browser".</li>
+    <li>If the installed app asks to connect, paste the school link.</li>
+  </ul>
+  <p><b>Approve a volunteer:</b> they sign in, you get an email, then you open the
+  sheet, click <b>Share</b> and add that exact address as <b>Viewer</b>.</p>
+
+  <h2>6. Test before the day</h2>
+  <p>Use an iPhone and an Android phone if volunteers will use both.</p>
+  <ol>
+    <li>Install, connect and sign in from the home screen icon.</li>
+    <li>With an account that doesn't have the sheet, check you get the request email.</li>
+    <li>Share the sheet with it. Within about a minute the open app should show prices.</li>
+    <li>Change a price on the <code>Prices</code> tab and tap Refresh.</li>
+    <li>Finish an order and check the <code>Sales</code> tab and <code>sold</code> counts.</li>
+    <li>Turn on flight mode and reopen the app. Finish an order, reconnect with
+      the app open, and check it is counted once.</li>
+    <li>Clear the test sales (see below).</li>
+  </ol>
+  <p>If sign-in fails only from the home screen icon, use the app in the browser
+  tab, and test again before the day. Open your link there.</p>
+
+  <h2>Running the stall</h2>
+  <ul>
+    <li><b>Prices:</b> one item per row on <code>Prices</code> with <code>name</code> and <code>price</code>.
+      The script manages <code>sold</code>; don't type in it.</li>
+    <li><b>Selling:</b> tap items, then <b>Finish</b> once paid. <b>Clear</b> doesn't count the order.
+      The app records sales but doesn't take payments.</li>
+    <li><b>Updates:</b> prices update while the app is open, but wait while an order is open.
+      <b>Refresh</b> updates straight away.</li>
+    <li><b>No reception:</b> sales are saved on the phone. <b>Before packing up, open the app
+      online on every phone until "waiting to send" disappears.</b> Clearing browser data or
+      removing the app can lose unsent sales.</li>
+    <li><b>Accounts:</b> anyone you share the sheet with, including Viewers, can record sales.
+      Share with individual addresses, not Google Groups or "Anyone with the link".
+      Unsent sales are sent by the next approved account on that phone, for that school.</li>
+    <li><b>Remove someone:</b> remove them under Share. Their phone clears prices at its next
+      successful check; an offline phone keeps its saved copy.</li>
+    <li><b>Requests:</b> at most one email per person every 24 hours, 30 a day in total. Check spam.</li>
+    <li><b>Cash check:</b> add up <code>line total</code> on <code>Sales</code> (allow for your float).
+      Don't rename or rearrange its columns; use a filter view to sort.</li>
+    <li><b>Mistake:</b> delete every <code>Sales</code> row with that order id.</li>
+    <li><b>New event:</b> check nothing is waiting to send, duplicate <code>Sales</code> to keep a copy,
+      then select its rows below the heading and press the Delete key.</li>
+    <li><b>Renaming an item</b> starts its count from 0. After sorting rows on <code>Prices</code>,
+      check counts; to rebuild them, clear the <code>sold</code> cells below the heading and tap Refresh.</li>
+  </ul>
+
+  <h2>Problems and changes</h2>
+  <ul>
+    <li><b>"Setup is not finished" or "sign-in wasn't made for this school's script":</b>
+      check step 4, including publishing a New version.</li>
+    <li><b>"Unexpected reply":</b> check access is Anyone, and the school link is current.</li>
+    <li><b>Price error:</b> check headings, duplicate names and missing prices.</li>
+    <li><b>Keep the same web address:</b> use Manage deployments &gt; New version. A New
+      deployment changes your school link.</li>
+    <li><b>Script updates:</b> the app updates itself, your script doesn't. If asked to update it,
+      send waiting sales first, copy a new script from step 2, add your <code>WEB_APP_URL</code>
+      line, run <code>setup</code> and publish a New version.</li>
+    <li><b>Sign every phone out:</b> delete <code>SESSION_SECRET</code> in the script's Project
+      Settings &gt; Script properties. Sign-in otherwise lasts 30 days from the last successful check.</li>
+  </ul>
+
+  <script src="config.js"></script>
+  <script src="school.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
-// BBQ Checkout backend. Paste into a STANDALONE project at script.google.com
+// BBQ Checkout backend, one per school. Get your copy from the app's setup page.
+// Paste into a STANDALONE project at script.google.com
 // (not Extensions > Apps Script inside the sheet, or sheet editors could change
 // this code, which runs as you).
 // Deploy as a Web app: Execute as "Me", Who has access "Anyone".
@@ -7,22 +8,66 @@
 
 const SETTINGS = {
   SHEET_ID: 'PASTE_SHEET_ID',         // from the sheet URL: /d/THIS_PART/edit
-  CLIENT_ID: 'PASTE_OAUTH_CLIENT_ID', // ends in .apps.googleusercontent.com
   ADMIN_EMAIL: 'PASTE_YOUR_EMAIL',    // receives access requests
+  WEB_APP_URL: 'PASTE_WEB_APP_URL',   // add after deploying; ends in /exec
+  CLIENT_ID: 'PASTE_OAUTH_CLIENT_ID', // filled in by the setup page
+  APP_URL: 'PASTE_APP_ADDRESS',       // filled in by the setup page
   TAB: 'Prices',
+  SALES_TAB: 'Sales',                // created automatically
   SESSION_DAYS: 30,
   REQUEST_REPEAT_HOURS: 24,           // at most one email per person in this time
   MAX_REQUEST_EMAILS_PER_DAY: 30      // stops strangers flooding your inbox
 };
 
-// Run once from the editor to grant the script its permissions.
+// Run once from the editor. Grants permissions and prepares your sheet.
+// Safe to run again: it never overwrites an existing price list.
 function setup() {
+  const blank = ['SHEET_ID', 'ADMIN_EMAIL', 'CLIENT_ID', 'APP_URL'].filter(function (key) {
+    return /PASTE_/.test(SETTINGS[key]);
+  });
+  if (blank.length) throw new Error('Fill in these settings first: ' + blank.join(', '));
   const sheet = SpreadsheetApp.openById(SETTINGS.SHEET_ID);
+  createPricesTab_(sheet);
   readPrices_(sheet);
+  prepareSales_(sheet);
   secret_();
   MailApp.getRemainingDailyQuota();
   UrlFetchApp.fetch('https://www.googleapis.com/discovery/v1/apis', { muteHttpExceptions: true });
   console.log('Setup OK');
+  const id = deploymentId_(SETTINGS.WEB_APP_URL);
+  if (id) {
+    console.log('Volunteer link: ' + SETTINGS.APP_URL + '#school=' + id);
+    console.log('QR poster: ' + SETTINGS.APP_URL + 'poster.html#school=' + id);
+  } else {
+    console.log('Next: deploy as a web app, then fill in WEB_APP_URL.');
+  }
+}
+
+function deploymentId_(url) {
+  const match = /^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^\/]+\/|macros\/)s\/([A-Za-z0-9_-]{20,200})\/exec$/
+    .exec(String(url).trim());
+  return match ? match[1] : '';
+}
+
+// All schools share one app and sign-in ID, so each sign-in is also tied to one
+// school's script. Without this, one script could reuse a volunteer's sign-in
+// at another school. The app computes the same value (see app/school.js).
+function expectedNonce_() {
+  const id = deploymentId_(SETTINGS.WEB_APP_URL);
+  if (!id) fail_('Setup is not finished: add WEB_APP_URL to the script and publish a New version');
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    'bbq-checkout:' + id, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+// Adds a price tab with example items, only if there isn't one.
+function createPricesTab_(sheet) {
+  if (sheet.getSheetByName(SETTINGS.TAB)) return;
+  const tab = sheet.insertSheet(SETTINGS.TAB, 0);
+  tab.getRange(1, 1, 4, 2).setValues(
+    [['name', 'price'], ['Sausage', 5], ['Drink', 2], ['Water', 1]]);
+  tab.getRange(2, 2, 3, 1).setNumberFormat('$0.00');
+  tab.setFrozenRows(1);
 }
 
 function doPost(e) {
@@ -40,6 +85,10 @@ function reply_(data) {
 }
 
 function handle_(body) {
+  // Lets the setup page check the deployment. Reveals nothing private.
+  if (body.ping === true) {
+    return { status: 'ping', webAppId: deploymentId_(SETTINGS.WEB_APP_URL) };
+  }
   const email = body.idToken ? verifyGoogle_(body.idToken) : readSession_(body.session);
   if (!email) return { status: 'signin' };
 
@@ -52,8 +101,147 @@ function handle_(body) {
     return { status: 'pending', email: email, session: session, request: request };
   }
   PropertiesService.getScriptProperties().deleteProperty('req:' + email);
-  const prices = readPrices_(sheet);
-  return { status: 'ok', email: email, session: session, title: prices.title, items: prices.items };
+
+  // Sales first, so a mistake in the price list can't stop them being counted.
+  let accepted = [];
+  let salesError = '';
+  if (Array.isArray(body.orders) && body.orders.length) {
+    try {
+      accepted = recordSales_(sheet, email, body.orders.slice(0, 20));
+    } catch (error) {
+      console.error(error && error.stack || error);
+      salesError = 'Sales could not be saved to the sheet';
+    }
+  }
+  const result = { email: email, session: session, accepted: accepted, salesError: salesError };
+  try {
+    const prices = readPrices_(sheet);
+    // Adds the "sold" formula to any newly added items.
+    try { updateSoldColumn_(sheet); } catch (error) { console.error(error); }
+    result.status = 'ok';
+    result.title = prices.title;
+    result.items = prices.items;
+  } catch (error) {
+    if (!error.userMessage) throw error;
+    result.status = 'error';
+    result.message = error.userMessage;
+  }
+  return result;
+}
+
+// ---- Sales ----
+// The Sales tab is the record: one row per item in each finished order. The
+// "sold" column on the price tab is a formula that adds those rows up.
+
+const SALES_HEADINGS = ['order id', 'sold at', 'seller', 'item', 'qty', 'unit price', 'line total'];
+
+function salesTab_(sheet) {
+  let tab = sheet.getSheetByName(SETTINGS.SALES_TAB);
+  if (!tab) {
+    tab = sheet.insertSheet(SETTINGS.SALES_TAB);
+    tab.getRange(1, 1, 1, SALES_HEADINGS.length).setValues([SALES_HEADINGS]);
+    tab.setFrozenRows(1);
+  }
+  return tab;
+}
+
+function prepareSales_(sheet) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    salesTab_(sheet);
+    updateSoldColumn_(sheet);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function columnLetter_(number) {
+  let letters = '';
+  for (let n = number; n > 0; n = Math.floor((n - 1) / 26)) {
+    letters = String.fromCharCode(65 + (n - 1) % 26) + letters;
+  }
+  return letters;
+}
+
+function updateSoldColumn_(sheet) {
+  if (!sheet.getSheetByName(SETTINGS.SALES_TAB)) return;
+  const tab = sheet.getSheetByName(SETTINGS.TAB);
+  const rows = tab.getDataRange().getValues();
+  const header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const n = header.indexOf('name');
+  let s = header.indexOf('sold');
+  if (s < 0) {
+    s = header.length;
+    if (tab.getMaxColumns() < s + 1) tab.insertColumnAfter(s);
+    tab.getRange(1, s + 1).setValue('sold');
+  }
+  const ref = "'" + SETTINGS.SALES_TAB.replace(/'/g, "''") + "'!";
+  for (let r = 1; r < rows.length; r++) {
+    if (!String(rows[r][n]).trim()) continue;
+    if (rows[r][s] !== undefined && rows[r][s] !== '') continue;
+    // SUMPRODUCT rather than SUMIF, so names containing * or ? count correctly.
+    tab.getRange(r + 1, s + 1).setFormula('=SUMPRODUCT((' + ref + '$D:$D=' +
+      columnLetter_(n + 1) + (r + 1) + ')*1, ' + ref + '$E:$E)');
+  }
+}
+
+// Text from a phone must never be treated as a spreadsheet formula.
+function safeText_(value) {
+  const text = String(value);
+  return /^[=+\-@']/.test(text) ? "'" + text : text;
+}
+
+function whole_(value, min, max) {
+  return typeof value === 'number' && value % 1 === 0 && value >= min && value <= max;
+}
+
+function validOrder_(order) {
+  return !!order && /^[A-Za-z0-9-]{8,64}$/.test(order.id) &&
+    Array.isArray(order.items) && order.items.length > 0 && order.items.length <= 200 &&
+    order.items.every(function (i) {
+      return !!i && typeof i.name === 'string' && i.name.length > 0 && i.name.length <= 200 &&
+        whole_(i.qty, 1, 999) && whole_(i.cents, 0, 10000000);
+    });
+}
+
+// Returns the ids now safely in the sheet. The phone keeps resending an order
+// until its id comes back, so ids already recorded are not added again.
+function recordSales_(sheet, email, orders) {
+  const lock = LockService.getScriptLock(); // one phone writes at a time
+  lock.waitLock(20000);
+  try {
+    const tab = salesTab_(sheet);
+    const last = tab.getLastRow();
+    const known = {};
+    if (last > 1) {
+      tab.getRange(2, 1, last - 1, 1).getValues().forEach(function (r) { known[r[0]] = true; });
+    }
+    const rows = [];
+    const accepted = [];
+    orders.filter(validOrder_).forEach(function (order) {
+      if (!known[order.id]) {
+        const at = whole_(order.at, 1, Date.now() + 86400000) ? order.at : Date.now();
+        order.items.forEach(function (i) {
+          rows.push([safeText_(order.id), new Date(at), safeText_(email), safeText_(i.name),
+            i.qty, i.cents / 100, i.qty * i.cents / 100]);
+        });
+        known[order.id] = true;
+      }
+      accepted.push(order.id);
+    });
+    if (rows.length) {
+      const short = last + rows.length - tab.getMaxRows();
+      if (short > 0) tab.insertRowsAfter(tab.getMaxRows(), short);
+      // Written in one go, so an order is never half recorded.
+      tab.getRange(last + 1, 1, rows.length, SALES_HEADINGS.length).setValues(rows);
+      SpreadsheetApp.flush();
+    }
+    return accepted;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // Confirms with Google that the sign-in is genuine and was made for this app.
@@ -67,7 +255,11 @@ function verifyGoogle_(idToken) {
     (t.iss === 'accounts.google.com' || t.iss === 'https://accounts.google.com') &&
     Number(t.exp) * 1000 > Date.now() &&
     String(t.email_verified) === 'true' && t.email;
-  return valid ? String(t.email).toLowerCase() : null;
+  if (!valid) return null;
+  if (t.nonce !== expectedNonce_()) {
+    fail_("This sign-in wasn't made for this school's script. Check WEB_APP_URL matches your school link");
+  }
+  return String(t.email).toLowerCase();
 }
 
 // A signed pass so volunteers don't have to sign in again every hour.

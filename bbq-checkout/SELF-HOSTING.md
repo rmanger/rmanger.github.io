@@ -1,0 +1,136 @@
+# Host your own BBQ Checkout
+
+Use this if you don't want to rely on the owner of the shared app. Most schools
+can use the simpler [shared app](README.md).
+
+With your own copy, volunteers install from **your** web address, sign in
+through **your** Google sign-in ID, and run code that only changes when you
+change it. Your app doesn't load code or data from the original site.
+
+**What you take on:** hosting, checking the code and installing updates. You
+still rely on Google, your web host and whoever can publish to your site.
+
+## What you need
+- A Google account. One used only for the BBQ is safest.
+- A free GitHub account, or another HTTPS web host.
+
+## 1. Get a copy and check it
+1. On https://github.com/rmanger/rmanger.github.io choose
+   **Code > Download ZIP** and unzip it. Note the date and the latest commit ID.
+2. Keep only the `bbq-checkout` folder. Don't use GitHub's **Fork** or **Sync
+   fork**, which copy the whole repository and make it easy to pull in changes
+   you haven't checked.
+3. Have someone you trust check the code **before you publish or run it**,
+   especially `apps-script/Code.gs` and the files in `app/`. `app/setup.js`
+   builds your script, and `app/qrcode.js` is a third-party library.
+
+## 2. Publish it (GitHub Pages)
+1. Create a **public** repository named exactly `YOUR-USERNAME.github.io`.
+   If you use an existing one, remember that other apps on that site can access
+   this app's phone data.
+2. **Add file > Upload files**, drag in the `bbq-checkout` folder and commit to
+   the main branch.
+3. If the site doesn't appear, check Settings > Pages deploys from the `main`
+   branch, `/ (root)`.
+4. Turn on two-factor authentication and limit who can publish.
+
+Your app will be at `https://YOUR-USERNAME.github.io/bbq-checkout/app/`.
+With another host or folder name, adjust the addresses in this guide.
+
+Never commit a filled-in `Code.gs`. The copy in your repository stays blank.
+
+## 3. Create your Google sign-in ID
+At https://console.cloud.google.com:
+1. Create a project.
+2. Open **Google Auth Platform**. Set the app name (volunteers may see it) and
+   contact email, with audience **External**.
+3. Clients > Create client > **Web application**.
+4. Under **Authorised JavaScript origins** add your site's address, such as
+   `https://YOUR-USERNAME.github.io` (no folder path, no trailing slash).
+   No redirect URI or client secret is needed.
+5. Under Audience, publish the app (In production). It only uses basic sign-in
+   (identity and email). If left in Testing, add each volunteer as a test user.
+6. Copy the client ID.
+
+## 4. Edit config.js
+In your copy of `bbq-checkout/app/config.js`, replace **both** values:
+
+    window.BBQ_CONFIG = {
+      appOrigin: 'https://YOUR-USERNAME.github.io',
+      googleClientId: 'YOUR-CLIENT-ID.apps.googleusercontent.com'
+    };
+
+`appOrigin` is the same address you authorised in step 3. Commit the change.
+If you leave another host's address there, the app says it isn't set up.
+
+## 5. Connect your sheet
+Open **your own** setup page:
+`https://YOUR-USERNAME.github.io/bbq-checkout/app/setup.html`
+
+Follow it from start to finish, including the phone tests. Use the script,
+school link and poster made by **your** page. Ignore its link to host your own
+copy: you've done that.
+
+## Moving from the shared app
+You can keep the same sheet and sales history.
+1. Open the old app online on every phone until no sales are waiting to send.
+2. Do steps 1 to 4 above.
+3. On your setup page, make a new script. In your **existing** Apps Script
+   project, replace the code with it, add your existing `WEB_APP_URL` line, run
+   `setup`, then Deploy > Manage deployments > edit > **New version**.
+4. Enter your `/exec` address on your setup page to get your **new** school
+   link and poster.
+5. Ask volunteers to remove the old app, install from your link and sign in.
+
+Once the script is updated, sign-ins from the old app are no longer accepted.
+Earlier saved sign-ins can keep working, so also delete `SESSION_SECRET` under
+the script's Project Settings > Script properties, then run `setup` again.
+
+## Updating your copy
+Updates are never automatic.
+1. Download the newer version and have the changes checked.
+2. Send all waiting sales.
+3. Replace your files but **keep your `app/config.js`**.
+4. If `Code.gs` changed: copy a new script from your setup page, add your
+   `WEB_APP_URL` line, run `setup` and publish a **New version**.
+
+Moving or renaming the folder makes phones start fresh.
+
+---
+
+## Maintaining a shared app
+This section is for a host whose app other schools use, including the owner of
+https://rmanger.github.io.
+
+**One-off:** complete steps 2 to 4 above with your own address. For
+rmanger.github.io, `appOrigin` is already filled in, so add the client ID. Then
+set up your own school on the setup page and do all the phone tests before
+inviting others. To use these files for another shared site, also change the
+links in `README.md` and `app/setup.html`.
+
+**Your responsibilities**
+- Every school depends on your Google project and client ID. Don't delete them.
+- Code served from your domain, **including your other apps**, can access this
+  app's phone data and sign-ins. Protect your account and publish only code you
+  trust.
+- A bad app update affects every school. A harmful change to the script
+  template affects schools that install it. Describe your changes in your
+  commits so schools can check them.
+- School scripts don't update themselves. Keep the app working with older
+  scripts, or tell schools to update first.
+- Other apps on your domain must not clear caches or storage they don't own.
+- Keep `apps-script/Code.gs` blank. The setup page fills in each school's copy
+  in their browser.
+
+**How schools are kept separate**
+- A school link ends in `#school=ID`, the ID of its web app. The app sends
+  school data only to `script.google.com`. No list of schools is kept.
+- Each school's sign-in, prices, order and unsent sales are stored separately.
+- Schools share one client ID, so each Google sign-in includes a
+  school-specific value (a nonce), and a script rejects another school's
+  sign-in. **Keep this check** in `app/school.js` and `Code.gs`.
+- Anyone can create a school. A school's script receives the sign-in details and
+  sales sent by people who use its link, so volunteers should only use their
+  organiser's link.
+
+`app/qrcode.js` is the MIT-licensed qrcode-generator library by Kazuhiko Arase.

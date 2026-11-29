@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BBQ Checkout</title>
+  <meta name="description" content="Checkout totals for the school BBQ stall">
+  <meta name="apple-mobile-web-app-title" content="BBQ Till">
   <meta name="theme-color" content="#14532d">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
@@ -18,7 +20,24 @@
     </div>
     <button id="refresh" type="button">&#8635; Refresh</button>
   </header>
+  <section id="install" hidden>
+    <p id="install-text">Install this app on your phone so it's ready at the stall.</p>
+    <button id="install-button" type="button" hidden>Install app</button>
+    <button id="install-dismiss" type="button">Not now</button>
+  </section>
   <p id="status" role="status" hidden></p>
+  <section id="connect" hidden>
+    <h2 id="connect-title">Connect to your school</h2>
+    <p id="connect-text"></p>
+    <form id="connect-form">
+      <input id="connect-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+        spellcheck="false" aria-label="School link" placeholder="Paste school link">
+      <button type="submit" class="primary">Connect</button>
+    </form>
+    <p id="connect-confirm" hidden><button type="button" id="connect-yes" class="primary">Switch school</button></p>
+    <button type="button" id="connect-cancel" class="link" hidden>Cancel</button>
+    <p id="connect-help"><a href="setup.html">Organising a BBQ? Set up your school</a></p>
+  </section>
   <section id="auth" hidden>
     <h2 id="auth-title"></h2>
     <p id="auth-text"></p>
@@ -26,11 +45,21 @@
   </section>
   <main id="items"></main>
   <p id="account" hidden><span id="email"></span> <button id="signout" type="button">Switch account</button></p>
+  <p id="school-tools" hidden>
+    <button type="button" id="copy-link" class="link">Copy school link</button>
+    <button type="button" id="change-school" class="link">Change school</button>
+  </p>
   <footer>
     <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>
-    <button id="clear" type="button" disabled>New order</button>
+    <p id="unsent" hidden></p>
+    <div class="actions">
+      <button id="clear" type="button" disabled>Clear</button>
+      <button id="finish" type="button" disabled>Finish</button>
+    </div>
   </footer>
   <script src="config.js"></script>
+  <script src="school.js"></script>
   <script src="app.js"></script>
+  <script src="install.js"></script>
 </body>
 </html>
