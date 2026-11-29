@@ -1,11 +1,13 @@
-// A "school" is identified by the ID of its Apps Script web app. The app only
+// A group is identified by the ID of its Apps Script web app. The app only
 // ever sends data to script.google.com, whatever a pasted link looks like.
+// Code and links say "school" for a group. The names are kept so that existing
+// group links and saved phone data keep working.
 window.BBQSchool = (() => {
   'use strict';
   const ID = /^[A-Za-z0-9_-]{20,200}$/;
   const SCRIPT = /^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^/?#]+\/|macros\/)s\/([A-Za-z0-9_-]+)\/exec$/;
 
-  // Accepts a stored ID, a school link (#school=ID) or a script /exec address.
+  // Accepts a stored ID, a group link (#school=ID) or a script /exec address.
   function parse(text) {
     const value = String(text || '').trim();
     const found = ID.test(value) ? value

@@ -1,5 +1,5 @@
 // The group setup page. Everything typed here stays in the browser, apart from
-// the connection check, which contacts the school's own script.
+// the connection check, which contacts the group's own script.
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -75,7 +75,7 @@
 
   let school = '';
   function showSchool() {
-    // Require the full /exec address here, so a school link isn't pasted by mistake.
+    // Require the full /exec address here, so a group link isn't pasted by mistake.
     const value = $('exec').value.trim();
     school = value.startsWith('https://script.google.com/') ? BBQSchool.parse(value) : '';
     $('exec-message').textContent = value && !school ? 'Paste the whole address ending in /exec.' : '';

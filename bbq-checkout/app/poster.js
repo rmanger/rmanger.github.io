@@ -1,4 +1,4 @@
-// Makes the QR code for one school's link: poster.html#school=ID
+// Makes the QR code for one group's link: poster.html#school=ID
 (() => {
   const $ = (id) => document.getElementById(id);
   function draw() {

@@ -3,7 +3,7 @@
 // Sign-in and price requests are NOT handled here.
 // Cache names include this app's folder, so copies don't clear each other.
 const PREFIX = `bbq-checkout:${new URL('./', self.location).pathname}:`;
-const CACHE = PREFIX + 'v14';
+const CACHE = PREFIX + 'v17';
 const FILES = ['./', 'index.html', 'styles.css', 'school.js', 'app.js', 'install.js', 'poster.html', 'poster.js', 'qrcode.js', 'config.js', 'setup.html', 'setup.js', 'about.html', 'privacy.html', 'terms.html',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png'];
@@ -25,14 +25,16 @@ self.addEventListener('activate', (event) => {
 });
 
 // Other apps on this domain share cache storage and could clear ours, so the
-// page asks for any missing files to be saved again each time it opens.
+// page asks for any missing files to be saved again while it's open, and is told
+// whether they're all there (for "Ready for offline use").
 self.addEventListener('message', (event) => {
   if (event.data !== 'ensure-cached') return;
+  const reply = event.ports[0];
   event.waitUntil(caches.open(CACHE).then((cache) => Promise.all(FILES.map(async (f) => {
     if (!(await cache.match(new URL(f, self.location).href))) {
       await cache.add(new Request(f, { cache: 'reload' }));
     }
-  }))).catch(() => {}));
+  }))).then(() => true, () => false).then((saved) => reply?.postMessage({ saved })));
 });
 
 self.addEventListener('fetch', (event) => {

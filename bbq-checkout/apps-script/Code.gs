@@ -229,15 +229,24 @@ function whole_(value, min, max) {
 }
 
 const ORDER_ID = /^[A-Za-z0-9-]{8,64}$/;
+// Limits for a sale. readPrices_ applies the same ones, so every listed item can be sold.
+const MAX_LINES = 400;
+const MAX_NAME = 200;
+const MAX_CENTS = 10000000;
+
+// test() alone would turn a missing id into the text "undefined" and pass it.
+function isId_(value) {
+  return typeof value === 'string' && ORDER_ID.test(value);
+}
 
 // An edit names the order it changes, and its quantities can be negative.
 function validOrder_(order, isEdit) {
-  return !!order && ORDER_ID.test(order.id) &&
-    (isEdit ? ORDER_ID.test(order.editOf) && order.editOf !== order.id : !order.editOf) &&
-    Array.isArray(order.items) && order.items.length > 0 && order.items.length <= 400 &&
+  return !!order && isId_(order.id) &&
+    (isEdit ? isId_(order.editOf) && order.editOf !== order.id : !order.editOf) &&
+    Array.isArray(order.items) && order.items.length > 0 && order.items.length <= MAX_LINES &&
     order.items.every(function (i) {
-      return !!i && typeof i.name === 'string' && i.name.length > 0 && i.name.length <= 200 &&
-        whole_(i.qty, isEdit ? -999 : 1, 999) && i.qty !== 0 && whole_(i.cents, 0, 10000000);
+      return !!i && typeof i.name === 'string' && i.name.length > 0 && i.name.length <= MAX_NAME &&
+        whole_(i.qty, isEdit ? -999 : 1, 999) && i.qty !== 0 && whole_(i.cents, 0, MAX_CENTS);
     });
 }
 
@@ -408,13 +417,17 @@ function readPrices_(sheet) {
     if (raw === '' || !isFinite(value) || value < 0 || Math.abs(value * 100 - cents) > 1e-6) {
       fail_('Bad or missing price for "' + name + '"');
     }
+    if (name.length > MAX_NAME) fail_('An item name is longer than ' + MAX_NAME + ' characters');
+    if (cents > MAX_CENTS) fail_('The price for "' + name + '" is too large');
     if (SETTINGS.UNIT === 'tokens' && cents % 100 !== 0) {
       fail_('The token price for "' + name + '" must be a whole number');
     }
-    if (seen.indexOf(name) >= 0) fail_('"' + name + '" is listed twice');
-    seen.push(name);
+    // The "sold" formula ignores capitals, so "Drink" and "drink" would share a count.
+    if (seen.indexOf(name.toLowerCase()) >= 0) fail_('"' + name + '" is listed twice');
+    seen.push(name.toLowerCase());
     items.push({ name: name, cents: cents });
   });
   if (!items.length) fail_('The price list has no items');
+  if (items.length > MAX_LINES) fail_('The price list has more than ' + MAX_LINES + ' items');
   return { title: sheet.getName(), items: items };
 }

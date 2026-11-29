@@ -75,10 +75,12 @@ day.
 
 Open **BBQ Till** and sign in with Google. If you don't have access yet, your
 organiser is emailed a request. Once they share the sheet with you, prices load
-while the app is open.
+while the app is open. Before the day, check it shows **Ready for offline use**
+under the heading.
 
 ## At the stall
 - Tap items, then **Finish** once paid. **Clear** doesn't count the order.
+- Each sale can have up to 20 of each item. At the limit, the count shows **max**.
 - **Finished too early?** Tap **Previous orders**, then **Edit**, on the phone
   that took the order. The sheet keeps the earlier record and adds the edit,
   marked `Yes` under `edit`, with the order it changes under `edit of order`.
@@ -88,8 +90,13 @@ while the app is open.
 - Price changes arrive automatically on open, signed-in phones that are online.
   New prices received during an order apply once it's finished or cleared.
 - With no reception, sales are saved on the phone. **Before packing up, open
-  the app online on every phone until "waiting to send" disappears.** Clearing
-  browser data or removing the app can lose unsent sales.
+  the app online on every phone until nothing is waiting to send** (it shows
+  **All sales sent**). Clearing browser data or removing the app can lose unsent
+  sales.
+- Under the total, the app shows sales waiting to send, when sales last reached
+  the sheet, and **No connection** if the phone is offline or its last try
+  failed. It also asks the browser not to clear saved data by itself. The
+  browser may refuse, and some ask you first.
 
 The [setup page](https://rmanger.github.io/bbq-checkout/app/setup.html) also
 covers approving and removing volunteers, sales records, starting a new event

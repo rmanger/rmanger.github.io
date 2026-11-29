@@ -16,7 +16,7 @@
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (ios) {
-    show('To install: first tap "Copy group link" below. Then in Safari tap Share > "Add to Home Screen". Open the new icon, paste the link, and sign in.');
+    show('To install: first connect to your group, then tap "Copy group link" below. In Safari tap Share > "Add to Home Screen". Open the new icon, paste the link, and sign in.');
   } else if (/Android/.test(ua)) {
     show('To install: open this page in Chrome, tap the ⋮ menu, then "Add to Home screen" or "Install app".');
   }

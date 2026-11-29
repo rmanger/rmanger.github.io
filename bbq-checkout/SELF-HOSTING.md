@@ -22,6 +22,8 @@ still rely on Google, your web host and whoever can publish to your site.
 ## 1. Get a copy and check it
 1. On https://github.com/rmanger/rmanger.github.io choose
    **Code > Download ZIP** and unzip it. Note the date and the latest commit ID.
+   The download includes the original site's settings, legal pages and About
+   page. Step 4 replaces them with yours.
 2. Keep only the `bbq-checkout` folder. Don't use GitHub's **Fork** or **Sync
    fork**, which copy the whole repository and make it easy to pull in changes
    you haven't checked.
@@ -69,10 +71,12 @@ In your copy of `bbq-checkout/app/config.js`, replace **both** values:
 If you leave another host's address there, the app says it isn't set up.
 
 **Replace the legal pages too.** `app/privacy.html` and `app/terms.html`
-describe the original site and its owner. Before publishing your copy, rewrite
-them with your own web address, contact details and practices (and the law that
-applies to you). In Google Auth Platform > **Branding**, add your app's home
-page and the links to your two pages.
+describe the original site and its owner, and link to that owner's contact page.
+Before publishing your copy, rewrite them with your own web address, contact
+details, practices, effective date and the law that applies to you.
+`app/about.html` is the original owner's own story, so rewrite that too. Keep
+its notice that the app is for calculation only. In Google Auth Platform >
+**Branding**, add your app's home page and the links to your two legal pages.
 
 ## 5. Connect your sheet
 Open **your own** setup page:
@@ -101,7 +105,9 @@ the script's Project Settings > Script properties, then run `setup` again.
 Updates are never automatic.
 1. Download the newer version and have the changes checked.
 2. Send all waiting sales.
-3. Replace your files but **keep your `app/config.js`**.
+3. Replace your files but **keep your own** `app/config.js`,
+   `app/privacy.html`, `app/terms.html` and `app/about.html`. Check whether the
+   new version changes how data is handled, and update your pages to match.
 4. If `Code.gs` changed: copy a new script from your setup page, add your
    `WEB_APP_URL` line, run `setup` and publish a **New version**.
 
@@ -114,7 +120,7 @@ This section is for a host whose app other groups use, including the owner of
 https://rmanger.github.io.
 
 **One-off:** complete steps 2 to 4 above with your own address. For
-rmanger.github.io, `appOrigin` is already filled in, so add the client ID. Then
+rmanger.github.io, both values in `app/config.js` are already filled in. Then
 set up your own group on the setup page and do all the phone tests before
 inviting others. To use these files for another shared site, also change the
 links in `README.md` and `app/setup.html`.
@@ -126,7 +132,8 @@ links in `README.md` and `app/setup.html`.
 - Terms of service: https://rmanger.github.io/bbq-checkout/app/terms.html
 - Authorised domain: `rmanger.github.io`
 
-Update both pages whenever the app's data handling changes.
+Update both legal pages, and their effective dates, whenever the app's data
+handling changes.
 
 **Your responsibilities**
 - Every group depends on your Google project and client ID. Don't delete them.
@@ -141,6 +148,8 @@ Update both pages whenever the app's data handling changes.
 - Other apps on your domain must not clear caches or storage they don't own.
 - Keep `apps-script/Code.gs` blank. The setup page fills in each group's copy
   in their browser.
+- When you change a file the app saves for offline use, raise the version number
+  in `app/sw.js`. Add any new file to the list there.
 
 **How groups are kept separate**
 - A group link ends in `#school=ID`, the ID of its web app. The app sends
@@ -152,5 +161,17 @@ Update both pages whenever the app's data handling changes.
 - Anyone can set up a group. A group's script receives the sign-in details and
   sales sent by people who use its link, so volunteers should only use their
   organiser's link.
+
+## What's in the folder
+| File | Purpose |
+|---|---|
+| `app/index.html`, `app.js`, `styles.css` | The checkout, including previous orders |
+| `app/school.js` | Group links and the sign-in check value |
+| `app/install.js`, `sw.js`, `manifest.webmanifest`, icons | Installing and offline use |
+| `app/config.js` | The host's web address and Google client ID |
+| `app/setup.html`, `setup.js` | Group setup, which builds each group's script |
+| `app/poster.html`, `poster.js`, `qrcode.js` | The printable QR poster |
+| `app/about.html`, `privacy.html`, `terms.html` | About page and legal pages |
+| `apps-script/Code.gs` | Blank template for each group's script |
 
 `app/qrcode.js` is the MIT-licensed qrcode-generator library by Kazuhiko Arase.

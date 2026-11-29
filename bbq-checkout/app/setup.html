@@ -137,8 +137,10 @@
     <li>Finish an order and check the <code>Sales</code> tab and <code>sold</code> counts.</li>
     <li>In <b>Previous orders</b>, edit that order. Check <code>Sales</code> shows the edit
       linked to it, and the <code>sold</code> counts have changed.</li>
-    <li>Turn on flight mode and reopen the app. Finish an order, reconnect with
-      the app open, and check it is counted once.</li>
+    <li>Check the app shows <b>Ready for offline use</b>. Turn on flight mode and reopen
+      the app. Finish an order and check it shows <b>No connection</b> and a sale waiting.
+      Reconnect with the app open, check it shows <b>All sales sent</b>, and check the
+      order is counted once.</li>
     <li>Clear the test sales (see below).</li>
   </ol>
   <p>If sign-in fails only from the home screen icon, use the app in the browser
@@ -150,6 +152,7 @@
       (in dollars, or whole tokens).
       The script manages <code>sold</code>; don't type in it.</li>
     <li><b>Selling:</b> tap items, then <b>Finish</b> once paid. <b>Clear</b> doesn't count the order.
+      Each sale can have up to 20 of each item. At the limit, the count shows <b>max</b>.
       The app is <b>for calculation only</b> and in no way connected to taking payments.
       Collect and check money or tokens separately. A recorded sale doesn't show that anyone has paid.</li>
     <li><b>Updates:</b> an open, signed-in app that's online checks for new prices automatically.
@@ -165,13 +168,25 @@
       the difference, and a negative <code>qty</code> takes items off. Totals and
       <code>sold</code> counts include these rows.</li>
     <li><b>No reception:</b> sales are saved on the phone. <b>Before packing up, open the app
-      online on every phone until "waiting to send" disappears.</b> Clearing browser data or
-      removing the app can lose unsent sales.</li>
+      online on every phone until nothing is waiting to send</b> (it shows
+      <b>All sales sent</b>). Clearing browser data or removing the app can lose unsent sales.
+      Offline phones don't get price changes.</li>
+    <li><b>Phone status:</b> before the stall, check each phone shows
+      <b>Ready for offline use</b> under the heading. That means the app and prices are saved
+      and someone is signed in. Under the total, the app shows sales waiting to send, when
+      sales last reached the sheet, and <b>No connection</b> if the phone is offline or its
+      last try failed. <b>Sheet not taking sales</b> means your script answered but didn't
+      record them: check the <code>Sales</code> tab and your script. A phone can look
+      connected on a weak signal, so go by the last sent time.</li>
+    <li><b>Saved data:</b> the app asks the browser not to clear its data by itself, and shows
+      the answer below the item list. Some browsers ask the volunteer; choose to allow it.
+      Even then, clearing data, removing the app or losing the phone can lose unsent sales.</li>
     <li><b>Accounts:</b> anyone you share the sheet with, including Viewers, can record sales.
       Share with individual addresses, not Google Groups or "Anyone with the link".
       Unsent sales are sent by the next approved account on that phone, for that group.</li>
     <li><b>Remove someone:</b> remove them under Share. Their phone clears prices at its next
-      successful check; an offline phone keeps its saved copy.</li>
+      successful check. Automatic checks don't clear anything while an order is open, and an
+      offline phone keeps its saved copy.</li>
     <li><b>Requests:</b> at most one email per person every 24 hours, 30 a day in total. Check spam.</li>
     <li><b>Cash or token check:</b> add up <code>line total</code> on <code>Sales</code>, then compare it with
       what you collected (for cash, allow for your float). This is what was entered, not proof of payment.
@@ -190,7 +205,9 @@
     <li><b>"Setup is not finished" or "sign-in wasn't made for this group's script":</b>
       check step 4, including publishing a New version.</li>
     <li><b>"Unexpected reply":</b> check access is Anyone, and the group link is current.</li>
-    <li><b>Price error:</b> check headings, duplicate names and missing prices.</li>
+    <li><b>Price error:</b> check headings, duplicate names (capital letters don't make names
+      different) and missing prices. The limits are 400 items, 200 characters in a name,
+      and a price of 100,000.</li>
     <li><b>Keep the same web address:</b> use Manage deployments &gt; New version. A New
       deployment changes your group link.</li>
     <li><b>"Your order change isn't in the sheet yet":</b> your script is older than the app.

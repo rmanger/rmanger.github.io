@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // Browser storage is shared across a whole domain, so keys include this app's
-  // folder, then the school. Each school's sign-in, prices, order and unsent
+  // folder, then the group. Each group's sign-in, prices, order and unsent
   // sales stay separate.
   const BASE = `bbq-checkout:${new URL('./', location.href).pathname}:`;
   const SCHOOL_KEY = BASE + 'school';
@@ -14,8 +14,10 @@
   const NEXT_KEY = PREFIX + 'next';
   const PAST_KEY = PREFIX + 'orders';
   const EDIT_KEY = PREFIX + 'editing';
+  const LINK_KEY = PREFIX + 'link';
   const PAST_MAX = 1000;
   const BATCH = 20;
+  const MAX_PER_ITEM = 20; // of each item in one sale
   const AUTO_CHECK_MS = 60000;
   const $ = (id) => document.getElementById(id);
 
@@ -54,10 +56,72 @@
   const newId = () => crypto.randomUUID?.() ||
     `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
-  function renderUnsent() {
-    const n = unsent().length;
-    $('unsent').hidden = !n;
-    $('unsent').textContent = `${n} ${n === 1 ? 'sale' : 'sales'} waiting to send`;
+  // ---- How this phone is going ----
+  // "sent": when sales last reached the sheet. "failed": the last try didn't get
+  // through. "problem": the script answered but didn't take the sales.
+  const linkState = () => load(LINK_KEY) || {};
+  const setLink = (changes) => save(LINK_KEY, { ...linkState(), ...changes });
+
+  const clock = (time) => new Date(time).toDateString() === new Date().toDateString()
+    ? new Date(time).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })
+    : when(time);
+
+  function renderSending() {
+    const el = $('unsent');
+    const n = school ? unsent().length : 0;
+    const state = linkState();
+    const anything = n || (school && (state.sent || pastOrders().length));
+    // A phone can report a network that doesn't work, so only its "offline" is trusted.
+    // Signed out, nothing is tried, so an earlier failed try says nothing about now.
+    const signedOut = !auth?.session;
+    const noConnection = navigator.onLine === false || (!signedOut && !!state.failed);
+    el.hidden = !(anything || (school && noConnection));
+    const reason = noConnection ? 'No connection'
+      : !n ? ''
+      : signedOut ? 'Sign in to send'
+      : auth.pending ? 'Waiting for access'
+      : state.problem ? 'Sheet not taking sales' : '';
+    const count = n ? `${n} ${n === 1 ? 'sale' : 'sales'} waiting to send`
+      : anything ? 'All sales sent' : '';
+    const first = [reason, count].filter(Boolean).join(' \u00b7 ');
+    el.textContent = anything && state.sent ? `${first}\nLast sent ${clock(state.sent)}` : first;
+    el.classList.toggle('warn', !!(n || noConnection));
+  }
+
+  // ---- Ready to use with no reception? ----
+  let filesSaved = null; // null until the service worker answers
+  function renderReady() {
+    const el = $('ready');
+    el.hidden = !school || !configured;
+    const missing = !('serviceWorker' in navigator) || filesSaved === false
+      ? "this browser hasn't saved the app"
+      : !auth?.session ? 'sign in'
+      : !menu || !load(STORE_KEY) ? 'load prices'
+      : filesSaved === null ? 'still saving the app' : '';
+    el.textContent = missing ? `Not ready for offline use: ${missing}` : '\u2713 Ready for offline use';
+    el.classList.toggle('not-ready', !!missing);
+  }
+
+  // ---- Protecting saved data ----
+  // Asks the browser not to clear this app's data by itself. It may say no, and
+  // the user can still clear it. Firefox asks the user first.
+  let protection = null; // true, false, or null before there's an answer
+  let protectionAsked = false;
+  async function protectData() {
+    if (protectionAsked || !school || !menu) return;
+    protectionAsked = true;
+    try {
+      protection = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+    } catch {
+      protection = false; // not supported
+    }
+    renderProtection();
+  }
+  function renderProtection() {
+    $('protection').hidden = !school || protection === null;
+    $('protection').textContent = protection
+      ? "This browser has agreed not to clear the app's saved data by itself."
+      : "This browser hasn't agreed to protect saved data. Send waiting sales as soon as you can.";
   }
 
   // ---- Previous orders on this phone ----
@@ -172,6 +236,12 @@
     return [...rows, ...editing.lines.filter((l) => !rows.includes(l))];
   }
 
+  // Adding stops at the limit. An order already over it (taken before the limit
+  // existed) isn't cut back by itself, but can only be reduced.
+  const newQty = (qty, delta) => delta > 0
+    ? Math.max(qty, Math.min(MAX_PER_ITEM, qty + delta))
+    : Math.max(0, qty + delta);
+
   function changeEdit(line, delta) {
     let target = editing.lines.find((l) => lineKey(l) === lineKey(line));
     if (!target) {
@@ -179,7 +249,7 @@
       target = { name: line.name, cents: line.cents, qty: 0, added: true };
       editing.lines.push(target);
     }
-    target.qty = Math.min(999, Math.max(0, target.qty + delta));
+    target.qty = newQty(target.qty, delta);
     // A newly added item taken off again goes back to the current price.
     if (!target.qty && target.added) editing.lines.splice(editing.lines.indexOf(target), 1);
     setEditing(editing);
@@ -276,7 +346,7 @@
           body: JSON.stringify(payload), cache: 'no-store', signal: abort.signal
         });
       } catch {
-        throw new Error('Could not connect. Check your reception');
+        throw Object.assign(new Error('Could not connect. Check your reception'), { noReply: true });
       }
       try { return await response.json(); }
       catch { throw new Error('The price server sent an unexpected reply. Check the setup'); }
@@ -301,7 +371,7 @@
       const ready = () => {
         google.accounts.id.initialize({
           client_id: config.googleClientId,
-          nonce, // ties this sign-in to this school's script only
+          nonce, // ties this sign-in to this group's script only
           callback: (r) => sync({ manual: true, idToken: r.credential })
         });
         resolve();
@@ -345,7 +415,7 @@
   }
 
   function change(name, delta) {
-    cart[name] = Math.min(999, Math.max(0, (cart[name] || 0) + delta));
+    cart[name] = newQty(cart[name] || 0, delta);
     if (!cart[name]) delete cart[name];
     save(CART_KEY, cart);
     const note = applyHeld();
@@ -367,6 +437,8 @@
       count += qty;
 
       const row = element('div', qty ? 'row selected' : 'row');
+      // Shown on the row itself, so nothing moves while the volunteer is tapping.
+      if (qty >= MAX_PER_ITEM) row.classList.add('maxed');
       const add = element('button', 'add');
       add.type = 'button';
       add.append(element('span', 'name', item.name),
@@ -386,7 +458,9 @@
     } else {
       $('total').textContent = amount(total);
     }
-    renderUnsent();
+    renderSending();
+    renderReady();
+    renderProtection();
     const counted = count === 1 ? '1 item' : `${count} items`;
     const order = editing && findPast(editing.id);
     if (order) {
@@ -424,7 +498,7 @@
     $('auth').hidden = !(pending || (signedOut && (!menu || auth?.expired)));
     $('auth-title').textContent = pending ? 'Waiting for access' : 'Sign in to get prices';
     $('auth-text').textContent = pending
-      ? `${auth.email} can't see the price sheet yet. Once the admin shares it with you, prices load automatically while this app is open.`
+      ? `${auth.email} can't see the price sheet yet. Once your organiser shares it with you, prices load automatically while this app is open.`
       : 'Only sign in if your group link came from your BBQ organiser. Use the Google account they should share the price sheet with.';
     $('google-button').hidden = !signedOut;
     $('school-tools').hidden = !school;
@@ -448,9 +522,9 @@
 
   const orderOpen = () => !!editing || Object.keys(cart).length > 0;
 
-  // ---- Choosing a school ----
-  let choosing = false; // the connect panel is open over an existing school
-  let offered = '';     // a different school from an opened link, awaiting a yes
+  // ---- Choosing a group ----
+  let choosing = false; // the connect panel is open over an existing group
+  let offered = '';     // a different group from an opened link, awaiting a yes
 
   function showConnect() {
     const switching = !!school;
@@ -476,10 +550,10 @@
       return;
     }
     window.google?.accounts?.id.disableAutoSelect();
-    location.reload(); // start cleanly with the new school's own data
+    location.reload(); // start cleanly with the new group's own data
   }
 
-  // A school link looks like .../app/#school=ID. The part after # is not sent
+  // A group link looks like .../app/#school=ID. The part after # is not sent
   // to the web host.
   function readLink() {
     if (!location.hash.startsWith('#school=')) return;
@@ -556,9 +630,22 @@
     }
     const sentSession = auth?.session;
     try {
-      const data = await callServer(idToken
-        ? { idToken, request: true, orders, edits }
-        : { session: sentSession, request: manual, orders, edits });
+      let data;
+      try {
+        data = await callServer(idToken
+          ? { idToken, request: true, orders, edits }
+          : { session: sentSession, request: manual, orders, edits });
+      } catch (error) {
+        // Either nothing came back, or the script sent something unreadable.
+        setLink({ failed: !!error.noReply, problem: !error.noReply });
+        throw error;
+      }
+      setLink({
+        failed: false,
+        problem: !!data.salesError || (data.status !== 'signin' && data.status !== 'pending' &&
+          !!(orders.length || edits.length) && !data.accepted?.length && !data.gone?.length),
+        ...(data.accepted?.length ? { sent: Date.now() } : {})
+      });
       // Clear confirmed sales first, whatever happens to the rest of the reply.
       const gone = data.gone || [];
       if (data.accepted?.length || gone.length) {
@@ -569,7 +656,7 @@
             ? { ...o, goneIds: o.ids.filter((id) => gone.includes(id)) } : o));
           notice = "A change to an order wasn't saved because that order is no longer in the sheet. Tell your organiser.";
         }
-        renderUnsent();
+        renderSending();
         if (!$('past').hidden) renderPast();
         // Send the next batch, or anything finished while this was in progress.
         // An older script can't take edits, so don't keep retrying those at once.
@@ -596,9 +683,9 @@
         setAuth({ session: data.session, email: data.email, pending: true });
         render();
         const messages = {
-          sent: 'Access request sent to the admin.',
-          already: 'You have already asked. The admin has not shared the sheet with you yet.',
-          failed: 'The request email could not be sent. Please contact the admin directly.'
+          sent: 'Access request sent to your organiser.',
+          already: 'You have already asked. Your organiser has not shared the sheet with you yet.',
+          failed: 'The request email could not be sent. Please contact your organiser directly.'
         };
         if (messages[data.request]) showStatus(messages[data.request], data.request === 'failed');
         else if (!manual) $('status').hidden = true;
@@ -614,7 +701,12 @@
         const stored = save(STORE_KEY, menu);
         save(CART_KEY, cart);
         setAuth({ session: data.session, email: data.email });
+        protectData();
+        // An order recorded in money can't be edited in tokens, or the reverse.
+        const editStopped = editing && findPast(editing.id)?.unit !== menu.unit;
+        if (editStopped) setEditing(null);
         render();
+        if (editStopped) notice = 'Editing stopped because the group changed between money and tokens. Nothing was changed.';
         if (!stored) showStatus('Prices loaded, but this phone could not save them for offline use.', true);
         else if (wasPending) showStatus('Access granted. Prices loaded.');
         else if (changed) showStatus(orderOpen() ? 'Price list updated. Check this order.' : 'Price list updated.');
@@ -625,7 +717,7 @@
       }
       if (data.salesError) showStatus(`${data.salesError}. They are kept on this phone and will be retried.`, true);
       else if (manual && data.status === 'ok' && unsent().length && !data.accepted?.length) {
-        showStatus('Sales are not reaching the sheet. Ask the admin to update the Apps Script.', true);
+        showStatus('Sales are not reaching the sheet. Ask your organiser to update the group\'s script.', true);
       }
     } catch (error) {
       // Quiet checks stay quiet; the "Prices updated" time shows how old they are.
@@ -633,6 +725,8 @@
     } finally {
       busy = false;
       $('refresh').disabled = false;
+      renderSending(); // quiet checks may not redraw the whole screen
+      renderReady();
       if (notice) showStatus(notice, true); // last, so nothing replaces it
       if (sendMore) setTimeout(() => sync(), 0);
     }
@@ -669,6 +763,8 @@
   };
   document.addEventListener('visibilitychange', autoCheck);
   window.addEventListener('online', autoCheck);
+  window.addEventListener('online', renderSending);
+  window.addEventListener('offline', renderSending);
   setInterval(() => { if (Date.now() - lastCheck >= AUTO_CHECK_MS) autoCheck(); }, 5000);
 
   seedPast();
@@ -676,14 +772,26 @@
   applyHeld();
   render();
   readLink();
+  protectData();
   if (!configured) sync();
   else autoCheck();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    const repair = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage('ensure-cached'));
+    const filesAre = (saved) => { filesSaved = saved; renderReady(); };
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      // Updating fails offline; only a phone with no saved copy at all is a problem.
+      navigator.serviceWorker.getRegistration().then((r) => { if (!r) filesAre(false); });
+    });
+    // Saves any missing files again, then says whether they're all there.
+    const repair = () => navigator.serviceWorker.ready.then((r) => {
+      const reply = new MessageChannel();
+      reply.port1.onmessage = (event) => filesAre(!!event.data?.saved);
+      r.active?.postMessage('ensure-cached', [reply.port2]);
+    });
     repair();
     window.addEventListener('online', repair);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) repair(); });
+    navigator.serviceWorker.addEventListener('controllerchange', repair);
+    setInterval(() => { if (!document.hidden) repair(); }, AUTO_CHECK_MS);
   }
 })();
