@@ -1,4 +1,4 @@
-// BBQ Checkout backend, one per school. Get your copy from the app's setup page.
+// BBQ Checkout backend, one per group. Get your copy from the app's setup page.
 // Paste into a STANDALONE project at script.google.com
 // (not Extensions > Apps Script inside the sheet, or sheet editors could change
 // this code, which runs as you).
@@ -52,9 +52,9 @@ function deploymentId_(url) {
   return match ? match[1] : '';
 }
 
-// All schools share one app and sign-in ID, so each sign-in is also tied to one
-// school's script. Without this, one script could reuse a volunteer's sign-in
-// at another school. The app computes the same value (see app/school.js).
+// All groups share one app and sign-in ID, so each sign-in is also tied to one
+// group's script. Without this, one script could reuse a volunteer's sign-in
+// at another group. The app computes the same value (see app/school.js).
 function expectedNonce_() {
   const id = deploymentId_(SETTINGS.WEB_APP_URL);
   if (!id) fail_('Setup is not finished: add WEB_APP_URL to the script and publish a New version');
@@ -271,7 +271,7 @@ function verifyGoogle_(idToken) {
     String(t.email_verified) === 'true' && t.email;
   if (!valid) return null;
   if (t.nonce !== expectedNonce_()) {
-    fail_("This sign-in wasn't made for this school's script. Check WEB_APP_URL matches your school link");
+    fail_("This sign-in wasn't made for this group's script. Check WEB_APP_URL matches your group link");
   }
   return String(t.email).toLowerCase();
 }

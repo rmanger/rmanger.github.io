@@ -1,7 +1,7 @@
 {
   "name": "BBQ Checkout",
   "short_name": "BBQ Till",
-  "description": "Checkout totals for the school BBQ stall",
+  "description": "Checkout totals for a BBQ stall",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

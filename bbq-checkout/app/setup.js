@@ -1,4 +1,4 @@
-// The school setup page. Everything typed here stays in the browser, apart from
+// The group setup page. Everything typed here stays in the browser, apart from
 // the connection check, which contacts the school's own script.
 (() => {
   'use strict';
@@ -90,7 +90,7 @@
   }
   $('exec').oninput = showSchool;
   $('copy-line').onclick = () => copy($('url-line').textContent, $('check-message'), 'Line copied.');
-  $('copy-link').onclick = () => copy($('link').value, $('exec-message'), 'School link copied.');
+  $('copy-link').onclick = () => copy($('link').value, $('exec-message'), 'Group link copied.');
 
   $('check').onclick = async () => {
     const message = $('check-message');

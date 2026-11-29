@@ -70,7 +70,7 @@ Use the link or QR code **from your own BBQ organiser**, and do this before the
 day.
 - **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
   screen).
-- **iPhone:** open it in Safari, tap the button to copy the link, then Share >
+- **iPhone:** open it in Safari, tap **Copy group link**, then Share >
   **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
 
 Open **BBQ Till** and sign in with Google. If you don't have access yet, your

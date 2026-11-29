@@ -122,7 +122,7 @@
     const ok = Array.isArray(data.items) && data.items.length && data.items.every((i) =>
       i && typeof i.name === 'string' && i.name && Number.isInteger(i.cents) && i.cents >= 0);
     if (!ok) throw new Error('The price server sent a bad price list');
-    return { title: String(data.title || 'School BBQ'),
+    return { title: String(data.title || 'BBQ Stall'),
       unit: data.unit === 'tokens' ? 'tokens' : 'money',
       items: data.items.map(({ name, cents }) => ({ name, cents })) };
   }
@@ -236,7 +236,7 @@
     $('auth-title').textContent = pending ? 'Waiting for access' : 'Sign in to get prices';
     $('auth-text').textContent = pending
       ? `${auth.email} can't see the price sheet yet. Once the admin shares it with you, prices load automatically while this app is open.`
-      : 'Only sign in if your school link came from your BBQ organiser. Use the Google account they should share the price sheet with.';
+      : 'Only sign in if your group link came from your BBQ organiser. Use the Google account they should share the price sheet with.';
     $('google-button').hidden = !signedOut;
     $('school-tools').hidden = !school;
     if (!school || choosing) $('auth').hidden = true;
@@ -265,14 +265,14 @@
   function showConnect() {
     const switching = !!school;
     $('connect').hidden = !(!school || choosing);
-    $('connect-title').textContent = offered && switching ? 'Switch school?'
-      : switching ? 'Change school' : 'Connect to your school';
+    $('connect-title').textContent = offered && switching ? 'Switch group?'
+      : switching ? 'Change group' : 'Connect to your group';
     const waiting = unsent().length;
     $('connect-text').textContent = offered && switching
-      ? 'This link is for a different school. Only switch if it came from your BBQ organiser.'
+      ? 'This link is for a different group. Only switch if it came from your BBQ organiser.'
       : 'Open the link or scan the QR code from your BBQ organiser, or paste the link here.';
     if (switching && waiting) {
-      $('connect-text').textContent += ` You have ${waiting} unsent ${waiting === 1 ? 'sale' : 'sales'}. They stay on this phone and only send after you switch back to this school.`;
+      $('connect-text').textContent += ` You have ${waiting} unsent ${waiting === 1 ? 'sale' : 'sales'}. They stay on this phone and only send after you switch back to this group.`;
     }
     $('connect-form').hidden = !!offered;
     $('connect-confirm').hidden = !offered;
@@ -295,7 +295,7 @@
     if (!location.hash.startsWith('#school=')) return;
     const id = BBQSchool.parse(location.href);
     history.replaceState(null, '', location.pathname + location.search);
-    if (!id) return showStatus('That school link is not valid. Ask your organiser for a new one.', true);
+    if (!id) return showStatus('That group link is not valid. Ask your organiser for a new one.', true);
     if (id === school) return;
     if (!school) return useSchool(id);
     offered = id;
@@ -306,7 +306,7 @@
   $('connect-form').onsubmit = (event) => {
     event.preventDefault();
     const id = BBQSchool.parse($('connect-input').value);
-    if (!id) return showStatus("That doesn't look like a school link. Paste the whole link.", true);
+    if (!id) return showStatus("That doesn't look like a group link. Paste the whole link.", true);
     if (id === school) { choosing = false; return render(); }
     useSchool(id);
   };
@@ -322,9 +322,9 @@
     const link = BBQSchool.link(school);
     try {
       await navigator.clipboard.writeText(link);
-      showStatus('School link copied.');
+      showStatus('Group link copied.');
     } catch {
-      showStatus(`Copy this school link: ${link}`, true);
+      showStatus(`Copy this group link: ${link}`, true);
     }
   };
   window.addEventListener('hashchange', readLink);
@@ -333,7 +333,7 @@
   async function sync({ manual = false, idToken } = {}) {
     if (!configured) return showStatus('This app is not ready yet. Its owner needs to finish setting it up.', true);
     if (!school) {
-      if (manual) showStatus('Connect to your school first.');
+      if (manual) showStatus('Connect to your group first.');
       return;
     }
     if (!idToken && !auth?.session) {

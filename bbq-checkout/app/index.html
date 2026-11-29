@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BBQ Checkout</title>
-  <meta name="description" content="Checkout totals for the school BBQ stall">
+  <meta name="description" content="Checkout totals for a BBQ stall">
   <meta name="apple-mobile-web-app-title" content="BBQ Till">
   <meta name="theme-color" content="#14532d">
   <link rel="manifest" href="manifest.webmanifest">
@@ -28,16 +28,16 @@
   <p id="status" role="status" hidden></p>
   <section id="connect" hidden>
     <p>BBQ Checkout is for BBQ stalls run by schools, Scouts, Girl Guides and other groups: tap items to get the total, and record sales in your group's Google Sheet.</p>
-    <h2 id="connect-title">Connect to your school</h2>
+    <h2 id="connect-title">Connect to your group</h2>
     <p id="connect-text"></p>
     <form id="connect-form">
       <input id="connect-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
-        spellcheck="false" aria-label="School link" placeholder="Paste school link">
+        spellcheck="false" aria-label="Group link" placeholder="Paste group link">
       <button type="submit" class="primary">Connect</button>
     </form>
-    <p id="connect-confirm" hidden><button type="button" id="connect-yes" class="primary">Switch school</button></p>
+    <p id="connect-confirm" hidden><button type="button" id="connect-yes" class="primary">Switch group</button></p>
     <button type="button" id="connect-cancel" class="link" hidden>Cancel</button>
-    <p id="connect-help"><a href="setup.html">Organising a BBQ? Set up your school</a></p>
+    <p id="connect-help"><a href="setup.html">Organising a BBQ? Set up your group</a></p>
   </section>
   <section id="auth" hidden>
     <h2 id="auth-title"></h2>
@@ -47,8 +47,8 @@
   <main id="items"></main>
   <p id="account" hidden><span id="email"></span> <button id="signout" type="button">Switch account</button></p>
   <p id="school-tools" hidden>
-    <button type="button" id="copy-link" class="link">Copy school link</button>
-    <button type="button" id="change-school" class="link">Change school</button>
+    <button type="button" id="copy-link" class="link">Copy group link</button>
+    <button type="button" id="change-school" class="link">Change group</button>
   </p>
   <p id="legal"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
   <footer>
