@@ -3,8 +3,8 @@
 // Sign-in and price requests are NOT handled here.
 // Cache names include this app's folder, so copies don't clear each other.
 const PREFIX = `bbq-checkout:${new URL('./', self.location).pathname}:`;
-const CACHE = PREFIX + 'v19';
-const FILES = ['./', 'index.html', 'styles.css', 'school.js', 'app.js', 'install.js', 'poster.html', 'poster.js', 'qrcode.js', 'config.js', 'setup.html', 'setup.js', 'about.html', 'privacy.html', 'terms.html',
+const CACHE = PREFIX + 'v20';
+const FILES = ['./', 'index.html', 'styles.css', 'school.js', 'app.js', 'install.js', 'poster.html', 'poster.js', 'qrcode.js', 'config.js', 'setup.html', 'setup.js', 'about.html', 'privacy.html', 'terms.html', 'qrcode-LICENSE.txt',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png'];
 const URLS = new Set(FILES.map((f) => new URL(f, self.location).href));

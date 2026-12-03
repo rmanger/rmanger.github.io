@@ -46,6 +46,10 @@ With another host or folder name, adjust the addresses in this guide.
 
 Never commit a filled-in `Code.gs`. The copy in your repository stays blank.
 
+The [MIT License](LICENSE) lets you use, change and share the code. Keep
+`LICENSE`, `app/qrcode-LICENSE.txt` and the copyright notices in your copy. You
+still need your own legal pages for your site (step 4).
+
 ## 3. Create your Google sign-in ID
 At https://console.cloud.google.com:
 1. Create a project.
@@ -167,6 +171,7 @@ handling changes.
 The app was first called BBQ Checkout. The folder name `bbq-checkout` and some
 names in the code (such as `BBQ_CONFIG`) are kept so existing group links,
 sign-ins and sales saved on phones keep working. Leave them as they are.
+
 | File | Purpose |
 |---|---|
 | `app/index.html`, `app.js`, `styles.css` | The checkout, including previous orders |
@@ -177,5 +182,6 @@ sign-ins and sales saved on phones keep working. Leave them as they are.
 | `app/poster.html`, `poster.js`, `qrcode.js` | The printable QR poster |
 | `app/about.html`, `privacy.html`, `terms.html` | About page and legal pages |
 | `apps-script/Code.gs` | Blank template for each group's script |
+| `LICENSE`, `app/qrcode-LICENSE.txt` | MIT licences for this app and the QR library |
 
 `app/qrcode.js` is the MIT-licensed qrcode-generator library by Kazuhiko Arase.

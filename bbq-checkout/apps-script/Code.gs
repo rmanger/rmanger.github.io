@@ -1,4 +1,6 @@
 // Stall Tally backend, one per group. Get your copy from the app's setup page.
+// Copyright (c) 2026 Rob Manger. MIT License:
+// https://github.com/rmanger/rmanger.github.io/blob/main/bbq-checkout/LICENSE
 // Paste into a STANDALONE project at script.google.com
 // (not Extensions > Apps Script inside the sheet, or sheet editors could change
 // this code, which runs as you).

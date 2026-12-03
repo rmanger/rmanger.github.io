@@ -109,6 +109,10 @@ The [setup page](https://rmanger.github.io/bbq-checkout/app/setup.html) also
 covers approving and removing volunteers, sales records, starting a new event
 and fixing problems.
 
+## Licence
+Stall Tally is open source under the [MIT License](LICENSE). The QR code library
+`app/qrcode.js`, by Kazuhiko Arase, has [its own MIT License](app/qrcode-LICENSE.txt).
+
 ## Which guide?
 | You want to | Read |
 |---|---|
