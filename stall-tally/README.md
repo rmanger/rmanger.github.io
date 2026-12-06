@@ -114,6 +114,7 @@ Stall Tally is open source under the [MIT License](LICENSE). The QR code library
 `app/qrcode.js`, by Kazuhiko Arase, has [its own MIT License](app/qrcode-LICENSE.txt).
 
 ## Which guide?
+
 | You want to | Read |
 |---|---|
 | Use the shared app with your own sheet (default) | This page |
