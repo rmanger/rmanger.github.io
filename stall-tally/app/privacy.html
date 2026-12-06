@@ -8,79 +8,159 @@
     body { font-family: system-ui, sans-serif; line-height: 1.55; color: #111827; max-width: 680px; margin: 0 auto; padding: 16px; overflow-wrap: break-word; }
     h1 { font-size: 1.7rem; line-height: 1.2; }
     h2 { font-size: 1.2rem; margin-top: 1.8em; }
+    h3 { font-size: 1rem; margin-bottom: .3em; }
     a { color: #14532d; }
   </style>
 </head>
 <body>
   <nav><a href="./">Stall Tally</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · <a href="setup.html">Group setup</a></nav>
   <h1>Stall Tally Privacy Policy</h1>
-  <p>Effective 30 November 2026</p>
+  <p>Effective 6 December 2026</p>
 
-  <p>This policy covers the copy of Stall Tally at
-  <b>https://rmanger.github.io/stall-tally/</b>. "We" means the owner of that
-  site. It doesn't cover copies hosted by others.</p>
-
+  <h2>Who we are and what this covers</h2>
+  <p>Stall Tally is a free web app for adding up orders at a stall and recording
+  sales in a group's own Google Sheet. It is provided by Rob Manger ("we", "us",
+  "the developer"), the owner of the website at
+  <b>https://rmanger.github.io/stall-tally/</b>. This policy covers that copy of
+  the app, its setup page and the script template it supplies. It doesn't cover
+  copies hosted by others, which have their own owners and policies.</p>
   <p>In this policy, "group" means the school, Scouts, Girl Guides, club or other
-  organisation running the stall.</p>
+  organisation running the stall. The "organiser" is the person who set up the
+  group's Google Sheet and script. A "volunteer" is anyone who signs in to use the app.</p>
 
   <h2>What the app is for</h2>
   <p>Stall Tally is for calculation only and in no way connected to the taking of
   payments. Some payment systems already include a calculator like this one.
   This app isn't intended to replace them at all. It is only intended for use
-  where no such system is available, at points of sale that use cash or tokens.</p>
+  where no such system is available, at points of sale that use cash or tokens.
+  It doesn't collect payment card, bank or other payment details.</p>
 
   <h2>In short</h2>
   <ul>
-    <li>The app has no database or server run by us. It sends your sign-in and sales to your group's own Google script.</li>
-    <li>The app has no advertising or analytics, and we don't sell your information.</li>
-    <li>Your group controls its price sheet, access list and sales records.</li>
+    <li>We run no server or database for the app. <b>We don't receive, collect or store your sign-in details, orders or sales.</b> They go from your phone to your group's own Google script and Google Sheet.</li>
+    <li>The only Google user data the app uses is your <b>email address</b>, from Google sign-in. It is used to sign you in, decide whether you can see prices, and label the sales you record.</li>
+    <li>The group's organiser, and anyone the group's sheet is shared with, can see the sales you record and the email address you recorded them under.</li>
+    <li>The app has no advertising, analytics or tracking. We don't sell or share your information, and we don't use it to train AI or machine learning models.</li>
   </ul>
 
-  <h2>Who handles your information</h2>
-  <p>Each group's organiser runs a script in their own Google account, connected
-  to their own Google Sheet. They decide who has access and how long records are
-  kept. Ask your organiser about your group's records. Only use a group link
-  from your own organiser, because whoever runs that group's script receives
-  what you send through it.</p>
-
-  <h2>Google sign-in</h2>
-  <p>When you sign in, Google gives the app a sign-in token. It identifies your
-  Google account and can include your email address, name, profile picture link
-  and account ID. The app sends it to your group's script, which sends it to
-  Google to check it. The supplied script uses your <b>email address</b> to check
-  access and label requests and sales, and checks technical details showing the
-  token is genuine and meant for that group. It doesn't save your name,
-  picture or account ID.</p>
-  <p>Stall Tally's sign-in doesn't give the app access to your Gmail, contacts
-  or Google Drive. Group organisers separately authorise their own script to
-  use their sheets, send email and connect to Google.</p>
-  <p>Google user data is used only to sign you in, control access, send access
-  requests and record sales. It isn't used for advertising.</p>
-
-  <h2>What your group's Google account keeps</h2>
+  <h2>Who is responsible for what</h2>
   <ul>
-    <li><b>Sales:</b> an order ID, the time, the email of the account that sent the sale, items, quantities, prices and totals (in money or tokens). An edit to an order is added as a new record with the same kinds of details, showing the difference and which order it changes. The email is that of the account that sent the edit. Earlier records aren't changed. Don't put personal information in item names.</li>
-    <li><b>Access:</b> the email addresses the sheet is shared with.</li>
-    <li><b>Access requests:</b> an email to the organiser containing your email address. The script also keeps your email with the time of the request, to limit repeat emails. It removes that entry when you next connect with access; otherwise it stays until the organiser deletes it.</li>
-    <li><b>Technical logs:</b> Google may keep script run and error logs, which can contain technical details about a request.</li>
+    <li><b>The developer (us)</b> provides the app's code, the website and the Google sign-in ID that lets the app offer "Sign in with Google". We have no access to any group's sheet, script, sales or volunteers' details.</li>
+    <li><b>The group's organiser</b> runs a script in their own Google account, connected to their own Google Sheet. They decide who has access, what is recorded and how long records are kept, and they are responsible for those records. Ask your organiser about your group's records. Only use a group link from your own organiser, because whoever runs that group's script receives what you send through it.</li>
+    <li><b>Google</b> provides sign-in, Apps Script, Google Sheets and email for each group, under its own privacy policy.</li>
+    <li><b>GitHub</b> hosts this website through GitHub Pages.</li>
   </ul>
-  <p>Sales and emails stay until the organiser, or someone they allow, deletes
-  them. Google's own storage and backup practices also apply.</p>
 
-  <h2>What your phone keeps</h2>
-  <p>The app uses your browser's storage to keep your group link, signed-in
-  email, an app sign-in pass (containing your email, valid for 30 days from the
-  last successful check), prices, the current order, sales waiting to be sent,
-  when sales last reached the sheet, whether the last attempt to connect worked and which script version the group uses,
-  and app files for offline use. The app asks your browser not to clear its saved
-  data automatically. Your browser may refuse, or ask you first. It also keeps up to the last 1,000 orders finished
-  on that phone (time, items, quantities, prices and edit references), so they can be
-  viewed and edited.</p>
+  <h2>Google user data</h2>
+  <h3>What the app accesses</h3>
+  <p>When you tap "Sign in with Google", Google gives the app a sign-in token (an
+  ID token) that confirms who you are. It is the basic Google sign-in, which
+  covers your identity, email address and basic profile. The token can include
+  your email address, name, profile picture link and Google account ID. The app
+  doesn't ask for, and can't use, your Gmail, Google Drive, Google Contacts,
+  Google Calendar or any other Google service. It doesn't ask for any permission
+  beyond this basic sign-in.</p>
+  <h3>How it is used</h3>
+  <p>Your phone sends the token to your group's script. The script sends it to
+  Google to check that it is genuine, current, made for this app and for that
+  group's script, and that your email address is verified. The script then uses
+  your <b>email address only</b>, to:</p>
   <ul>
-    <li><b>Switch account</b> removes the sign-in, saved prices, current order and any unsaved edit for that group. It keeps the group link, previous orders, and unsent sales and edits. Another approved account that signs in can send those unsent items, and they are recorded under its email. Anyone using the app on that phone for that group can see previous orders.</li>
-    <li>If you no longer have access, the app removes saved prices, the current order and any unsaved edit at its next successful check. Automatic checks don't remove them while an order is open; tapping Refresh does. It keeps previous orders and anything waiting to be sent. An offline phone keeps everything.</li>
-    <li>To remove everything, first send any waiting sales, then clear site data for rmanger.github.io in your browser (and in the installed app, if it is stored separately). This also clears other apps on that site. Removing the home screen icon alone may not erase it.</li>
+    <li>sign you in and issue an app sign-in pass (see "On your phone");</li>
+    <li>check whether the group's sheet is shared with you, every time the app contacts the script;</li>
+    <li>send the organiser an access request containing your email address, if you ask for access and don't have it yet;</li>
+    <li>record your email address against each sale and order change you send, in the group's Sales tab.</li>
   </ul>
+  <p>The script doesn't save your name, profile picture or Google account ID.
+  The app shows your email address on your own phone so you can see who is signed in.</p>
+  <h3>Limited use</h3>
+  <p>Stall Tally's use and transfer of information received from Google will
+  adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+  including its Limited Use requirements. In particular, Google user data is used
+  only to provide the features described in this policy. It is not used or
+  transferred for advertising, is not sold, is not provided to data brokers or
+  information resellers, is not used to judge creditworthiness, is not used to
+  build databases for other purposes, and is not used to develop, improve or
+  train artificial intelligence or machine learning models. People can read it
+  only as part of the app's features, as described under "Who can see it".</p>
+
+  <h2>Other information the app handles</h2>
+  <h3>Sales and orders</h3>
+  <p>When you tap Finish, the app sends the order to the group's script, which
+  adds it to the group's Google Sheet: an order ID, the time, the email address of
+  the account that sent it, the items, quantities, unit prices and line totals (in money or
+  tokens). An edit to an earlier order is added as a new record with the same
+  kinds of details, showing the difference and which order it changes, under the
+  email address of the account that sent the edit. Earlier records are not
+  changed. The app doesn't record customers' names or any customer details, so
+  please don't put personal information in item names.</p>
+  <h3>Prices and access</h3>
+  <p>The script reads the group's price list from the sheet and sends it to
+  signed-in volunteers' phones. The sheet's sharing list (the email addresses of
+  people with access) is held by Google Sheets and is how access is decided.</p>
+  <h3>Access requests</h3>
+  <p>If you sign in without access and ask for it, the script emails the
+  organiser a request that contains your email address and a link to the sheet.
+  To limit repeat emails, the script keeps your email address with the time of
+  the request, and a count of requests sent that day. It removes your entry when
+  you next connect with access. Otherwise it stays until the organiser deletes it.</p>
+  <h3>Technical logs</h3>
+  <p>Google may keep logs of script runs and errors, which can contain technical
+  details about a request. The script is written to log only errors and
+  setup messages, and not to log your sign-in token. Google decides how long
+  those logs are kept. GitHub and Google may also record technical information
+  such as IP addresses when your phone contacts them.</p>
+
+  <h2>On your phone</h2>
+  <p>The app uses your browser's storage on your phone. It sets no cookies of its
+  own. It keeps, for each group:</p>
+  <ul>
+    <li>the group link (the identifier of the group's script), your signed-in email address and an app sign-in pass. The pass is a signed code that contains your email address and is valid for 30 days from the last successful check;</li>
+    <li>the price list, the current order, sales and order changes waiting to be sent, when sales last reached the sheet, whether the last attempt to connect worked, and which script version the group uses;</li>
+    <li>up to the last 1,000 orders finished on that phone (time, items, quantities, prices and edit references), so they can be viewed and edited;</li>
+    <li>the app's own files, so it can start and work with no reception.</li>
+  </ul>
+  <p>The app asks your browser not to clear this data automatically. Your browser
+  may refuse, or ask you first. Signing in loads Google's sign-in code from
+  Google, which may set its own cookies or collect technical information such as
+  your IP address, under Google's policy.</p>
+
+  <h2>Who can see it</h2>
+  <ul>
+    <li><b>The organiser</b> owns the sheet and script, and can see everything recorded in them, including the email addresses on sales and access requests.</li>
+    <li><b>Everyone the sheet is shared with, including people who only have Viewer access, can see all of its tabs.</b> That includes the Sales tab with the email addresses of sellers, and the Dashboard tab. Anyone you sell alongside can therefore see what you recorded.</li>
+    <li><b>Anyone using the app on your phone</b> for that group can see its previous orders, until your browser's data is cleared.</li>
+    <li><b>Google and GitHub</b> process data as described under "Other services".</li>
+    <li><b>We cannot see</b> any group's sheet, sales, access list or volunteers' sign-in details, and we don't receive copies of them.</li>
+  </ul>
+
+  <h2>Sharing and disclosure</h2>
+  <p>We don't sell, rent or share your information, and we don't hold any to
+  disclose. Your information goes only to the group's script, to Google, to GitHub
+  as described, and to the people with access to the group's sheet. We, the
+  organiser, Google or GitHub might be required to disclose information to
+  authorities where the law requires it.</p>
+
+  <h2>How long information is kept and how to delete it</h2>
+  <ul>
+    <li><b>On your phone:</b> until you clear it. <b>Switch account</b> (in the app's menu) removes the sign-in, saved prices, current order and any unsaved edit for that group. It keeps the group link, previous orders, and unsent sales and edits. Another approved account that signs in can send those unsent items, and they are recorded under its email. If you no longer have access, the app removes saved prices, the current order and any unsaved edit at its next successful check; automatic checks don't remove them while an order is open, but tapping Refresh does. It keeps previous orders and anything waiting to be sent. An offline phone keeps everything. To remove everything, first send any waiting sales, then clear site data for rmanger.github.io in your browser (and in the installed app, if it is stored separately). This also clears other apps on that site. Removing the home screen icon alone may not erase it.</li>
+    <li><b>In the group's sheet:</b> sales, edits and the sharing list stay until the organiser, or someone they allow, deletes them. The organiser can delete rows, remove your access in Google Sheets, or delete the whole sheet. Google's own storage and backup practices also apply.</li>
+    <li><b>In the group's script:</b> the sign-in pass lasts 30 days from the last successful check (the organiser can end all passes at once by deleting the script's session secret). Access-request entries stay until you next connect with access, or the organiser deletes them. The organiser can delete the whole script and its settings at any time.</li>
+    <li><b>Logs:</b> kept by Google under its own practices.</li>
+    <li><b>With us:</b> we hold none of this information, so there is nothing for us to delete. Ask your organiser instead.</li>
+  </ul>
+
+  <h2>Security</h2>
+  <p>The app uses encrypted (HTTPS) connections. The group's script checks, on
+  every request, that the sign-in is genuine, current and meant for that group's
+  script, and that the sheet is shared with you before it gives prices or records
+  sales. The app's sign-in pass is signed so it can't be altered, and the sheet
+  stays private to the people it is shared with. Each group's data on a phone is stored separately. The
+  app's public code never holds a group's script settings or any secret key. No
+  system is completely secure. We control the app's code, as do any people we
+  allow to publish it. Other code on this website could access the app's browser
+  storage. Keep your phone secure, and only sign in with a group link from your
+  own organiser.</p>
 
   <h2>The group setup page and links</h2>
   <p>The sheet address and organiser email you type on the setup page are used in
@@ -97,22 +177,26 @@
   </ul>
   <p>These services may process information outside Australia.</p>
 
-  <h2>Security</h2>
-  <p>The app uses encrypted (HTTPS) connections, and the group's script checks
-  sheet access before giving prices or recording sales. No system is completely
-  secure. We control the app's code, as do any people we allow to publish it.
-  Other code on this website could access the app's browser storage.</p>
-
-  <h2>Your choices</h2>
+  <h2>Your choices and rights</h2>
   <p>You can ask your organiser to see, correct or delete your information, or
   to remove your access. You can also remove the app's connection in your
   <a href="https://myaccount.google.com/connections">Google Account</a>. That
   doesn't delete group records or data saved on your phone, and may not end an
-  existing app sign-in pass; ask your organiser to remove your access.</p>
+  existing app sign-in pass; ask your organiser to remove your access. Depending
+  on where you live, privacy laws such as Australia's Privacy Act may give you
+  further rights. You can raise a concern with us using the contact details
+  below, or with your local privacy regulator.</p>
+
+  <h2>Children</h2>
+  <p>Stall Tally is made for volunteers helping at community stalls. It isn't
+  directed at children, and we don't knowingly collect information from them.
+  People under 18 should use it only with the organiser's permission and
+  supervision, as the Terms of Service say.</p>
 
   <h2>Changes and contact</h2>
-  <p>We'll update this page and its date if our handling of information changes.
-  For questions or complaints about the app or website, use <a href="https://github.com/rmanger/stall-tally/issues">the project's issues page on GitHub</a>.
+  <p>We'll update this page and its date if our handling of information changes,
+  including any change to how Google user data is used. For questions or complaints about the app or
+  website, use <a href="https://github.com/rmanger/stall-tally/issues">the project's issues page on GitHub</a>.
   That page is public and needs a GitHub account, so don't include personal information. Ask there for a private way to make contact.</p>
 
 </body>

@@ -70,7 +70,8 @@ Use the link or QR code **from your own stall organiser**, and do this before th
 day.
 - **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
   screen).
-- **iPhone:** open it in Safari, tap **Copy group link**, then Share >
+- **iPhone:** open it in Safari, tap the cog icon at the top right and choose
+  **Copy group link**, then Share >
   **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
 
 Open **Stall Tally** and sign in with Google. If you don't have access yet, your

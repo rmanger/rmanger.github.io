@@ -139,7 +139,29 @@
     $('protection').textContent = protection
       ? "This browser has agreed not to clear the app's saved data by itself."
       : "This browser hasn't agreed to protect saved data. Send waiting sales as soon as you can.";
+    renderMenuLine();
   }
+
+  // ---- The menu behind the cog icon ----
+  const cogMenu = $('cog-menu'), cogButton = $('cog-button');
+  // The line only separates the group items above it from the links below.
+  function renderMenuLine() {
+    $('menu-line').hidden = ['protection', 'signout', 'copy-link', 'change-group'].every((id) => $(id).hidden);
+  }
+  function setMenu(open) {
+    cogMenu.hidden = !open;
+    cogButton.setAttribute('aria-expanded', String(open));
+    if (open) renderMenuLine();
+  }
+  cogButton.onclick = () => setMenu(cogMenu.hidden);
+  // Any choice closes it, and so does tapping elsewhere or pressing Escape.
+  cogMenu.addEventListener('click', (event) => { if (event.target.closest('button, a')) setMenu(false); });
+  document.addEventListener('click', (event) => {
+    if (!cogMenu.hidden && !cogMenu.contains(event.target) && !cogButton.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !cogMenu.hidden) { setMenu(false); cogButton.focus(); }
+  });
 
   // ---- Previous orders on this phone ----
   // One entry per order, showing it as it is now. "ids" holds the order's own id
@@ -479,6 +501,7 @@
     renderReady();
     renderScriptNote();
     renderProtection();
+    renderMenuLine();
     const counted = count === 1 ? '1 item' : `${count} items`;
     const order = editing && findPast(editing.id);
     if (order) {
@@ -519,9 +542,10 @@
       ? `${auth.email} can't see the price sheet yet. Once your organiser shares it with you, prices load automatically while this app is open.`
       : 'Only sign in if your group link came from your stall organiser. Use the Google account they should share the price sheet with.';
     $('google-button').hidden = !signedOut;
-    $('group-tools').hidden = !group;
+    $('copy-link').hidden = !group;
+    $('change-group').hidden = !group;
     if (!group || choosing) $('auth').hidden = true;
-    $('account').hidden = !auth?.email;
+    $('signout').hidden = !auth?.email;
     $('email').textContent = auth?.email ? `Signed in as ${auth.email}` : '';
     if (group && signedOut && !$('auth').hidden && configured) showSignIn();
   }

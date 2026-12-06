@@ -19,7 +19,26 @@
       <p id="updated">Prices not loaded yet</p>
       <p id="ready" hidden></p>
     </div>
-    <button id="refresh" type="button">&#8635; Refresh</button>
+    <div class="header-actions">
+      <button id="refresh" type="button">&#8635; Refresh</button>
+      <button id="cog-button" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="cog-menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3.2 4.34"/>
+        </svg>
+      </button>
+    </div>
+    <div id="cog-menu" hidden>
+      <p id="protection" hidden></p>
+      <button type="button" id="signout" class="menu-item" hidden><span id="email"></span><small>Switch account</small></button>
+      <button type="button" id="copy-link" class="menu-item" hidden>Copy group link</button>
+      <button type="button" id="change-group" class="menu-item" hidden>Change group</button>
+      <hr id="menu-line">
+      <a class="menu-item" href="about.html">About</a>
+      <a class="menu-item" href="privacy.html">Privacy Policy</a>
+      <a class="menu-item" href="terms.html">Terms of Service</a>
+    </div>
   </header>
   <section id="install" hidden>
     <p id="install-text">Install this app on your phone so it's ready at the stall.</p>
@@ -48,13 +67,6 @@
     <div id="google-button"></div>
   </section>
   <main id="items"></main>
-  <p id="account" hidden><span id="email"></span> <button id="signout" type="button">Switch account</button></p>
-  <p id="group-tools" hidden>
-    <button type="button" id="copy-link" class="link">Copy group link</button>
-    <button type="button" id="change-group" class="link">Change group</button>
-  </p>
-  <p id="protection" hidden></p>
-  <p id="legal"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
   <footer>
     <p id="no-payments">For calculation only. Not connected to payments.</p>
     <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>
