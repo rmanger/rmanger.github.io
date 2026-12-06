@@ -1,0 +1,7 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* Hides the theme's "This site is open source. Improve this page." footer. */
+.footer { display: none; }
