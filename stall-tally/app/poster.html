@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stall Tally poster</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; margin: 24px auto; max-width: 600px; padding: 0 16px; }
+    h1 { font-size: 2.4rem; margin: 0; }
+    #qr svg { width: 100%; max-width: 380px; height: auto; }
+    #address { font-size: .75rem; overflow-wrap: anywhere; }
+    li { text-align: left; margin-bottom: 6px; }
+    button { font: inherit; padding: 10px 20px; }
+    [hidden] { display: none !important; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <p id="missing" hidden>This poster needs your group link. Open it from your <a href="setup.html">setup page</a>.</p>
+  <div id="poster" hidden>
+    <h1>Stall Tally</h1>
+    <p>Volunteers: scan to get the app. Do this before the day.</p>
+    <div id="qr"></div>
+    <ol>
+      <li><b>Android:</b> open in Chrome, then Install app.</li>
+      <li><b>iPhone:</b> open in Safari. Tap "Copy group link", then Share &gt; Add to Home Screen. Open the new icon and paste the link.</li>
+      <li>Open <b>Stall Tally</b> and sign in with Google.</li>
+    </ol>
+    <p id="address"></p>
+    <button type="button" id="print">Print</button>
+  </div>
+  <script src="group.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="poster.js"></script>
+</body>
+</html>

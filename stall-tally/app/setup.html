@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Stall Tally for your group</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.5; color: #111827; max-width: 680px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.7rem; line-height: 1.2; }
+    h2 { font-size: 1.25rem; margin-top: 2em; border-top: 1px solid #d1d5db; padding-top: 1em; }
+    label { display: block; font-weight: 600; margin-top: 12px; }
+    fieldset { margin-top: 16px; border: 1px solid #9ca3af; border-radius: 8px; }
+    legend { font-weight: 600; }
+    fieldset label { margin: 4px 0; font-weight: 400; padding: 4px 0; }
+    input[type="radio"] { width: auto; margin-right: 8px; }
+    input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #9ca3af; border-radius: 8px; }
+    textarea { font: 12px monospace; height: 160px; }
+    button { font: inherit; font-weight: 600; margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 8px; background: #14532d; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .4; }
+    a { color: #14532d; }
+    code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+    .note { background: #fef3c7; padding: 10px 14px; border-radius: 8px; }
+    .message { font-weight: 600; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Set up Stall Tally for your group</h1>
+  <p>Your volunteers install the app from this website. Your prices and sales
+  live in <b>your own Google Sheet</b>, read and written by a small script that
+  runs in <b>your Google account</b>. You don't share the sheet with the website
+  owner, and you don't need GitHub.</p>
+  <p class="note">The website owner supplies the app and its Google sign-in.
+  The app on volunteers' phones handles their sign-ins, prices and sales, and
+  app updates apply to every group. Only continue if you trust the owner.</p>
+  <p class="note"><b>Not a replacement for payment systems.</b> Some payment
+  systems already include a calculator like this one. Stall Tally isn't intended
+  to replace them at all. It is only intended for use where no such system is
+  available, at points of sale that use cash or tokens. It is for calculation
+  only and in no way connected to the taking of payments.</p>
+  <p>Read the <a href="privacy.html">Privacy Policy</a> and
+  <a href="terms.html">Terms of Service</a> before you start.</p>
+  <p><b>Don't want to rely on the website owner?</b>
+  <a href="https://github.com/rmanger/stall-tally/blob/main/SELF-HOSTING.md" target="_blank" rel="noopener">Host your own copy instead</a>.</p>
+  <p id="not-ready" class="note" hidden>Groups can't connect through this site
+  yet. Its host needs to put their own Google sign-in ID and this site's address
+  in <code>config.js</code>.</p>
+
+  <p><b>You need</b> a computer and a Google account. A personal Gmail account is
+  likely simplest: accounts managed by an organisation may block the "Anyone" option in
+  step 3. Consider an account your committee controls, so it can be handed on.</p>
+
+  <h2>1. Make your sheet</h2>
+  <p>Create a <a href="https://sheets.new" target="_blank" rel="noopener">new blank Google Sheet</a>.
+  Name it what the app should show, such as <i>Hilltop Scouts Stall</i>. Leave
+  General access on <b>Restricted</b>. You don't need to type anything in it.</p>
+
+  <h2>2. Get your script</h2>
+  <p>What you type here stays in your browser. It is only used to fill in your
+  copy of the script.</p>
+  <label for="sheet">Your sheet's address</label>
+  <input id="sheet" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/...">
+  <label for="admin">Email for volunteer access requests (yours)</label>
+  <input id="admin" type="email" autocomplete="email">
+  <fieldset>
+    <legend>Show prices and totals in</legend>
+    <label><input type="radio" name="unit" value="money" checked> Money ($)</label>
+    <label><input type="radio" name="unit" value="tokens"> Tokens</label>
+  </fieldset>
+  <p>This sets up both your spreadsheet and the app. Token prices must be whole
+  numbers. A new sheet starts with example prices of 5, 2 and 1, so enter your
+  own. To change your choice later, see <a href="#change-unit">Changing between money and tokens</a>.</p>
+  <button type="button" id="copy-script">Copy my script</button>
+  <p id="script-message" class="message" role="status"></p>
+  <textarea id="script-text" readonly hidden aria-label="Your script"></textarea>
+
+  <h2>3. Install the script</h2>
+  <ol>
+    <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.
+      Don't use Extensions &gt; Apps Script inside the sheet, or sheet editors
+      could change code that runs as you.</li>
+    <li>Delete everything in <code>Code.gs</code>, paste your script, and save.</li>
+    <li>Choose the <code>setup</code> function and click <b>Run</b>. Approve
+      access to your sheets, sending email and connecting to Google. Google may
+      warn that the app is unverified because the script is in your account.
+      The log should say <code>Setup OK</code>. Your sheet now has <code>Prices</code>
+      (with example items), <code>Sales</code> and <code>Dashboard</code> tabs.</li>
+    <li>Click <b>Deploy &gt; New deployment</b>, type <b>Web app</b>. Execute as
+      <b>Me</b>. Who has access: <b>Anyone</b>. Copy the address ending in
+      <code>/exec</code>.</li>
+  </ol>
+  <p>"Anyone" lets phones reach your script. It checks who has signed in, and
+  only gives prices to you and people you share the sheet with.</p>
+
+  <h2>4. Finish the connection</h2>
+  <label for="exec">Paste the address ending in /exec</label>
+  <input id="exec" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <p id="exec-message" class="message" role="status"></p>
+  <div id="after-exec" hidden>
+    <ol>
+      <li>In your script, replace the <code>WEB_APP_URL</code> line with this one, then save:
+        <br><code id="url-line"></code><br>
+        <button type="button" id="copy-line">Copy line</button></li>
+      <li>Click <b>Deploy &gt; Manage deployments</b>, the pencil icon, Version:
+        <b>New version</b>, then <b>Deploy</b>. The address stays the same.</li>
+      <li>Check the connection:<br><button type="button" id="check">Check connection</button>
+        <p id="check-message" class="message" role="status"></p></li>
+    </ol>
+  </div>
+
+  <h2>5. Invite volunteers</h2>
+  <div id="share" hidden>
+    <label for="link">Your group link</label>
+    <input id="link" readonly>
+    <button type="button" id="copy-link">Copy group link</button>
+    <p><a id="poster-link" target="_blank" rel="noopener">Open your QR poster to print</a></p>
+  </div>
+  <p id="share-waiting">Complete step 4 to get your group link and poster.
+  Running <code>setup</code> again in your script also shows them in its log.</p>
+  <ul>
+    <li><b>Android:</b> open your link in Chrome, then <b>Install app</b> (or ⋮ &gt; Add to Home screen).</li>
+    <li><b>iPhone:</b> open your link in Safari, tap <b>Copy group link</b>, then Share &gt;
+      <b>Add to Home Screen</b>. Open the new icon, <b>paste the link</b> and tap Connect.</li>
+    <li>If the link opens inside Facebook, Messenger or another app, choose "Open in browser".</li>
+    <li>If the installed app asks to connect, paste the group link.</li>
+  </ul>
+  <p><b>Approve a volunteer:</b> they sign in, you get an email, then you open the
+  sheet, click <b>Share</b> and add that exact address as <b>Viewer</b>.</p>
+
+  <h2>6. Test before the day</h2>
+  <p>Use an iPhone and an Android phone if volunteers will use both.</p>
+  <ol>
+    <li>Install, connect and sign in from the home screen icon.</li>
+    <li>With an account that doesn't have the sheet, check you get the request email.</li>
+    <li>Share the sheet with it. Within about a minute the open app should show prices.</li>
+    <li>Change a price on the <code>Prices</code> tab and tap Refresh.</li>
+    <li>Finish two orders and check the <code>Sales</code> tab, <code>sold</code> counts,
+      and that the totals and all three charts on <code>Dashboard</code> match.</li>
+    <li>In <b>Previous orders</b>, edit that order. Check <code>Sales</code> shows the edit
+      linked to it, and the <code>sold</code> counts have changed.</li>
+    <li>Check the app shows <b>Ready for offline use</b>. Turn on flight mode and reopen
+      the app. Finish an order and check it shows <b>No connection</b> and a sale waiting.
+      Reconnect with the app open, check it shows <b>All sales sent</b>, and check the
+      order is counted once.</li>
+    <li>Clear the test sales (see below).</li>
+  </ol>
+  <p>If sign-in fails only from the home screen icon, use the app in the browser
+  tab, and test again before the day. Open your link there.</p>
+
+  <h2>Running the stall</h2>
+  <ul>
+    <li><b>Prices:</b> one item per row on <code>Prices</code> with <code>name</code> and <code>price</code>
+      (in dollars, or whole tokens).
+      The script manages <code>sold</code>; don't type in it.</li>
+    <li><b>Selling:</b> tap items, then <b>Finish</b> once paid. <b>Clear</b> doesn't count the order.
+      Each sale can have up to 20 of each item. At the limit, the count shows <b>max</b>.
+      The app is <b>for calculation only</b> and in no way connected to taking payments.
+      Collect and check money or tokens separately. A recorded sale doesn't show that anyone has paid.</li>
+    <li><b>Updates:</b> an open, signed-in app that's online checks for new prices automatically.
+      Prices received during an order apply once it's finished or cleared.
+      <b>Refresh</b> updates straight away, including the open order.</li>
+    <li><b>Finished too early, or made a mistake:</b> on the phone that took the order,
+      tap <b>Previous orders</b>, then <b>Edit</b>. Change the items and tap <b>Save changes</b>.
+      The app shows the difference in the total; collect or give back money or tokens
+      separately. Removing every item cancels the order.</li>
+    <li><b>Dashboard:</b> open the <code>Dashboard</code> tab to see total sales, items
+      sold, orders finished and the time of the last sale or change. Charts show the total
+      over time (by half hour) and each item's quantity and sales. It follows the
+      <code>Sales</code> tab, so sales still waiting on phones aren't included. Edits count
+      as changes to the totals; an order cancelled by an edit still counts under orders
+      finished. Anyone you share the sheet with can see it. Don't type in it or rename the
+      <code>Sales</code> tab. Running <code>setup</code> rebuilds it, replacing any changes
+      you made to it. If the times look wrong, check the sheet's time zone under
+      File &gt; Settings.</li>
+    <li><b>Edits on <code>Sales</code>:</b> earlier rows stay as they were. Each edit has its own
+      order id, <code>Yes</code> under <code>edit</code>, and the order it changes under
+      <code>edit of order</code> (for a second edit, that's the first edit). Its rows show only
+      the difference, and a negative <code>qty</code> takes items off. Totals and
+      <code>sold</code> counts include these rows.</li>
+    <li><b>No reception:</b> sales are saved on the phone. <b>Before packing up, open the app
+      online on every phone until nothing is waiting to send</b> (it shows
+      <b>All sales sent</b>). Clearing browser data or removing the app can lose unsent sales.
+      Offline phones don't get price changes.</li>
+    <li><b>Phone status:</b> before the stall, check each phone shows
+      <b>Ready for offline use</b> under the heading. That means the app and prices are saved
+      and someone is signed in. Under the total, the app shows sales waiting to send, when
+      sales last reached the sheet, and <b>No connection</b> if the phone is offline or its
+      last try failed. <b>Sheet not taking sales</b> means your script answered but didn't
+      record them: check the <code>Sales</code> tab and your script. A phone can look
+      connected on a weak signal, so go by the last sent time.</li>
+    <li><b>Saved data:</b> the app asks the browser not to clear its data by itself, and shows
+      the answer below the item list. Some browsers ask the volunteer; choose to allow it.
+      Even then, clearing data, removing the app or losing the phone can lose unsent sales.</li>
+    <li><b>Accounts:</b> anyone you share the sheet with, including Viewers, can record sales.
+      Share with individual addresses, not Google Groups or "Anyone with the link".
+      Unsent sales are sent by the next approved account on that phone, for that group.</li>
+    <li><b>Remove someone:</b> remove them under Share. Their phone clears prices at its next
+      successful check. Automatic checks don't clear anything while an order is open, and an
+      offline phone keeps its saved copy.</li>
+    <li><b>Requests:</b> at most one email per person every 24 hours, 30 a day in total. Check spam.</li>
+    <li><b>Cash or token check:</b> add up <code>line total</code> on <code>Sales</code>, then compare it with
+      what you collected (for cash, allow for your float). This is what was entered, not proof of payment.
+      Don't rename or rearrange its columns; use a filter view to sort.</li>
+    <li><b>Removing an order yourself:</b> editing it in the app is safest. If you delete rows on
+      <code>Sales</code>, delete the order's rows <b>and every edit linked to it</b> through
+      <code>edit of order</code>.</li>
+    <li><b>New event:</b> check nothing is waiting to send, duplicate <code>Sales</code> to keep a copy,
+      then select its rows below the heading and press the Delete key.</li>
+    <li><b>Renaming an item</b> starts its count from 0. After sorting rows on <code>Prices</code>,
+      check counts; to rebuild them, clear the <code>sold</code> cells below the heading and tap Refresh.</li>
+  </ul>
+
+  <h2>Problems and changes</h2>
+  <ul>
+    <li><b>"Setup is not finished" or "sign-in wasn't made for this group's script":</b>
+      check step 4, including publishing a New version.</li>
+    <li><b>"Unexpected reply":</b> check access is Anyone, and the group link is current.</li>
+    <li><b>Price error:</b> check headings, duplicate names (capital letters don't make names
+      different) and missing prices. The limits are 400 items, 200 characters in a name,
+      and a price of 100,000.</li>
+    <li><b>Keep the same web address:</b> use Manage deployments &gt; New version. A New
+      deployment changes your group link.</li>
+    <li><b>"Your order change isn't in the sheet yet":</b> your script is older than the app.
+      Follow <b>Script updates</b> below. The change waits on the phone until then.</li>
+    <li><b>No <code>Dashboard</code> tab:</b> a script set up before the dashboard was added
+      needs updating, as below. If the log says your sheet has its own
+      <code>Dashboard</code> tab, rename that tab and run <code>setup</code> again.</li>
+    <li><b>Script updates:</b> the app updates itself, your script doesn't. To get script
+      changes, or if asked to update it, send waiting sales first, copy a new script from step 2, add your <code>WEB_APP_URL</code>
+      line, run <code>setup</code> and publish a New version.</li>
+    <li><b>Sign every phone out:</b> delete <code>SESSION_SECRET</code> in the script's Project
+      Settings &gt; Script properties. Sign-in otherwise lasts 30 days from the last successful check.</li>
+  </ul>
+
+  <h2 id="change-unit">Changing between money and tokens</h2>
+  <p>Do this between events, not during one. Sales don't record which choice was
+  used, and prices <b>aren't converted</b> (for example, $5.00 becomes 5 tokens).</p>
+  <ol>
+    <li>Open the app online on every phone until no sales are waiting to send.</li>
+    <li>Duplicate <code>Sales</code> to keep a copy and label it money or tokens. Then
+      select the rows below the heading on <code>Sales</code> and press the Delete key.</li>
+    <li>Change every price on <code>Prices</code> to its new value.</li>
+    <li>In step 2 above, choose money or tokens and copy a new script. Replace your
+      old code with it, add your <code>WEB_APP_URL</code> line, run <code>setup</code>, then
+      publish a <b>New version</b>.</li>
+    <li>On every phone, clear any order, tap <b>Refresh</b> and check the prices
+      before selling.</li>
+  </ol>
+
+  <script src="config.js"></script>
+  <script src="group.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

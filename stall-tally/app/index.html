@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stall Tally</title>
+  <meta name="description" content="Quick order totals for volunteer stalls">
+  <meta name="apple-mobile-web-app-title" content="Stall Tally">
+  <meta name="theme-color" content="#14532d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">Stall Tally</h1>
+      <p id="updated">Prices not loaded yet</p>
+      <p id="ready" hidden></p>
+    </div>
+    <button id="refresh" type="button">&#8635; Refresh</button>
+  </header>
+  <section id="install" hidden>
+    <p id="install-text">Install this app on your phone so it's ready at the stall.</p>
+    <button id="install-button" type="button" hidden>Install app</button>
+    <button id="install-dismiss" type="button">Not now</button>
+  </section>
+  <p id="status" role="status" hidden></p>
+  <section id="connect" hidden>
+    <p>Stall Tally is for stalls run by schools, Scouts, Girl Guides and other groups: tap items to get the total, and record sales in your group's Google Sheet.</p>
+    <h2 id="connect-title">Connect to your group</h2>
+    <p id="connect-text"></p>
+    <form id="connect-form">
+      <input id="connect-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+        spellcheck="false" aria-label="Group link" placeholder="Paste group link">
+      <button type="submit" class="primary">Connect</button>
+    </form>
+    <p id="connect-confirm" hidden><button type="button" id="connect-yes" class="primary">Switch group</button></p>
+    <button type="button" id="connect-cancel" class="link" hidden>Cancel</button>
+    <p id="connect-help"><a href="setup.html">Organising a stall? Set up your group</a></p>
+  </section>
+  <p id="editing" role="status" hidden></p>
+  <section id="auth" hidden>
+    <h2 id="auth-title"></h2>
+    <p id="auth-text"></p>
+    <div id="google-button"></div>
+  </section>
+  <main id="items"></main>
+  <p id="account" hidden><span id="email"></span> <button id="signout" type="button">Switch account</button></p>
+  <p id="group-tools" hidden>
+    <button type="button" id="copy-link" class="link">Copy group link</button>
+    <button type="button" id="change-group" class="link">Change group</button>
+  </p>
+  <p id="protection" hidden></p>
+  <p id="legal"><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></p>
+  <footer>
+    <p id="no-payments">For calculation only. Not connected to payments.</p>
+    <div class="total"><span id="count">0 items</span><strong id="total">$0.00</strong></div>
+    <div class="subline">
+      <button type="button" id="show-past" class="link" hidden>Previous orders</button>
+      <p id="unsent" hidden></p>
+    </div>
+    <div class="actions">
+      <button id="clear" type="button" disabled>Clear</button>
+      <button id="finish" type="button" disabled>Finish</button>
+    </div>
+  </footer>
+  <section id="past" aria-labelledby="past-title" hidden>
+    <div class="past-top">
+      <h2 id="past-title">Previous orders</h2>
+      <button type="button" id="past-close" class="primary">Close</button>
+    </div>
+    <p>Orders finished on this phone, newest first. Editing one adds the change to the sheet without altering the earlier record.</p>
+    <p id="past-empty" hidden>No previous orders yet.</p>
+    <ul id="past-list"></ul>
+  </section>
+  <script src="config.js"></script>
+  <script src="group.js"></script>
+  <script src="app.js"></script>
+  <script src="install.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827;
+  padding-bottom: calc(285px + env(safe-area-inset-bottom)); }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; }
+button:disabled { opacity: .4; cursor: default; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: #14532d; color: #fff; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+h1 { font-size: 1.25rem; margin: 0; }
+header p { margin: 2px 0 0; font-size: .8rem; opacity: .85; }
+header #ready { font-weight: 600; }
+header #ready.not-ready { color: #fde68a; opacity: 1; }
+#refresh { background: #fff; color: #14532d; font-weight: 600; padding: 10px 14px; white-space: nowrap; }
+#status { margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: #dcfce7; }
+#status.error { background: #fee2e2; }
+main { padding: 16px; display: grid; gap: 12px; max-width: 600px; margin: auto; }
+.row { display: flex; gap: 8px; }
+.add { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px;
+  padding: 12px 16px; background: #fff; text-align: left; box-shadow: 0 1px 3px #0002; }
+.add:active { background: #dcfce7; }
+.name { flex: 1; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.price { font-size: 1.1rem; color: #4b5563; }
+.qty { min-width: 40px; padding: 6px 8px; border-radius: 20px; text-align: center; font-weight: 700;
+  background: #e5e7eb; }
+.selected .qty { background: #14532d; color: #fff; }
+.maxed .qty { background: #92400e; }
+.maxed .qty::after { content: 'max'; display: block; font-size: .65rem; line-height: 1; }
+.minus { width: 60px; font-size: 2rem; background: #e5e7eb; color: #111827; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -2px 10px #0002;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.total { display: flex; justify-content: space-between; align-items: baseline; max-width: 568px; margin: auto; }
+.total strong { font-size: 3rem; font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+#auth { max-width: 568px; margin: 16px auto 0; padding: 0 16px; text-align: center; }
+#auth h2 { font-size: 1.2rem; }
+#google-button { display: flex; justify-content: center; min-height: 44px; }
+#account { text-align: center; font-size: .85rem; color: #4b5563; overflow-wrap: anywhere; padding: 0 16px; }
+#signout { background: none; color: #14532d; text-decoration: underline; padding: 10px; }
+#install { max-width: 568px; margin: 12px auto 0; padding: 12px 16px; background: #fef3c7; text-align: center; }
+#install p { margin: 0 0 8px; }
+#install button { padding: 10px 16px; }
+#install-button { background: #14532d; color: #fff; font-weight: 600; margin-right: 8px; }
+.actions { display: flex; gap: 12px; max-width: 568px; margin: 8px auto 0; }
+.actions button { padding: 16px; font-size: 1.2rem; font-weight: 600; }
+#clear { flex: 1; margin: 0; background: #e5e7eb; color: #111827; }
+#finish { flex: 2; background: #14532d; color: #fff; }
+#connect { max-width: 568px; margin: 16px auto 0; padding: 0 16px; text-align: center; }
+#connect h2 { font-size: 1.2rem; }
+#connect input { width: 100%; font: inherit; padding: 14px; border: 1px solid #9ca3af; border-radius: 12px; }
+.primary { margin-top: 8px; padding: 14px 24px; background: #14532d; color: #fff; font-weight: 600; }
+.link { background: none; color: #14532d; text-decoration: underline; padding: 10px; }
+#connect a { color: #14532d; }
+.total small { font-size: 1.3rem; }
+/* Token prices are longer than dollar prices, so they go under the item name. */
+.tokens .add { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 2px 12px; }
+.tokens .name, .tokens .price { grid-column: 1; }
+.tokens .qty { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+/* On narrow phones, money prices go under the name too, so names aren't split. */
+@media (max-width: 360px) {
+  .add { display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 2px 12px; }
+  .name, .price { grid-column: 1; }
+  .qty { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+#no-payments { margin: 0 auto 6px; text-align: center; font-size: .85rem; font-weight: 700; }
+.subline { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 568px; margin: 0 auto; }
+#unsent { max-width: 568px; margin: 0 0 0 auto; font-size: .85rem; color: #4b5563; font-weight: 600; text-align: right;
+  white-space: pre-line; }
+#unsent.warn { color: #92400e; }
+#show-past { padding: 8px 0; font-weight: 600; white-space: nowrap; }
+#editing { margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: #fef3c7; font-weight: 600; }
+#past { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: #f3f4f6;
+  padding: calc(8px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+#past > * { max-width: 568px; margin-left: auto; margin-right: auto; }
+body.past-open { overflow: hidden; }
+.past-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.past-top h2 { font-size: 1.25rem; }
+.past-top .primary { margin: 0; padding: 12px 18px; }
+#past-list { list-style: none; padding: 0; }
+.past { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px #0002; }
+.past-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.past-head strong { font-size: 1.25rem; white-space: nowrap; }
+.past-items { margin: 6px 0; overflow-wrap: anywhere; }
+.past-status { margin: 0; font-size: .85rem; color: #4b5563; }
+.past .primary { padding: 12px 28px; }
+#group-tools { text-align: center; margin: 0; }
+#protection { text-align: center; font-size: .8rem; color: #4b5563; margin: 4px 16px; }
+#legal { text-align: center; font-size: .85rem; margin: 12px 16px; }
+#legal a { color: #14532d; display: inline-block; padding: 8px 4px; }
