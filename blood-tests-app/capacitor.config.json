@@ -1,0 +1,7 @@
+{
+  "appId": "com.example.bloodtests",
+  "appName": "Blood Tests",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}

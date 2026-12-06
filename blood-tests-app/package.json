@@ -1,0 +1,27 @@
+{
+  "name": "blood-tests-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blood test tracker for Android and iOS (Capacitor). Starts with no data; import lab PDFs on the device.",
+  "scripts": {
+    "build": "node scripts/build-www.js",
+    "sync": "npm run build && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios",
+    "web": "npm run build && node scripts/serve.js",
+    "deploy": "node scripts/publish.js",
+    "release": "node scripts/build-www.js && node scripts/publish.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/preferences": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "d3": "^7.9.0",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
