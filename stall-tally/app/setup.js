@@ -16,14 +16,12 @@
   loadTemplate();
 
   async function copy(text, message, done) {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await StallGroup.copy(text)) {
       message.textContent = done;
       return true;
-    } catch {
-      message.textContent = 'Copying was blocked. Select the text and copy it yourself.';
-      return false;
     }
+    message.textContent = 'Copying was blocked. Select the text and copy it yourself.';
+    return false;
   }
 
   // Only strictly checked values are placed into the script.

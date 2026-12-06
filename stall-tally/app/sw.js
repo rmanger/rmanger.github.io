@@ -3,7 +3,7 @@
 // Sign-in and price requests are NOT handled here.
 // Cache names include this app's folder, so copies don't clear each other.
 const PREFIX = `stall-tally:${new URL('./', self.location).pathname}:`;
-const CACHE = PREFIX + 'v23';
+const CACHE = PREFIX + 'v25';
 const FILES = ['./', 'index.html', 'styles.css', 'group.js', 'app.js', 'install.js', 'poster.html', 'poster.js', 'qrcode.js', 'config.js', 'setup.html', 'setup.js', 'about.html', 'privacy.html', 'terms.html', 'qrcode-LICENSE.txt',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png'];

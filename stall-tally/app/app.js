@@ -626,12 +626,16 @@
   };
   $('copy-link').onclick = async () => {
     const link = StallGroup.link(group);
-    try {
-      await navigator.clipboard.writeText(link);
-      showStatus('Group link copied.');
-    } catch {
-      showStatus(`Copy this group link: ${link}`, true);
-    }
+    if (await StallGroup.copy(link)) return showStatus('Group link copied.');
+    // Copying was refused. Show the link ready to select, so it can be copied by hand.
+    showStatus('This browser blocked copying. Touch and hold the link below, then choose Copy.', true);
+    const field = element('input', 'copy-field');
+    field.readOnly = true;
+    field.value = link;
+    field.setAttribute('aria-label', 'Group link');
+    $('status').append(field);
+    field.focus();
+    field.select();
   };
   window.addEventListener('hashchange', readLink);
 

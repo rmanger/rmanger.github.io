@@ -28,6 +28,7 @@ header #ready.not-ready { color: #fde68a; opacity: 1; }
 #refresh { background: #fff; color: #14532d; font-weight: 600; padding: 10px 14px; white-space: nowrap; }
 #status { margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: #dcfce7; }
 #status.error { background: #fee2e2; }
+.copy-field { display: block; width: 100%; margin-top: 8px; padding: 10px; font: inherit; font-size: 16px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #111827; }
 #script-note { margin: 12px 16px 0; padding: 10px 12px; border-radius: 8px; background: #fef3c7; }
 main { padding: 16px; display: grid; gap: 12px; max-width: 600px; margin: auto; }
 .row { display: flex; gap: 8px; }
