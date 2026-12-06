@@ -103,9 +103,14 @@
         body: JSON.stringify({ ping: true }), cache: 'no-store'
       });
       const data = await response.json();
-      text = data.status === 'ping' && data.webAppId === checking
-        ? 'Connected. Your script address matches. Next, invite and test.'
-        : "Reached the script, but it isn't finished. Check the WEB_APP_URL line and publish a New version.";
+      const state = StallGroup.scriptStatus(data.version);
+      text = data.status !== 'ping' || data.webAppId !== checking
+        ? "Reached the script, but it isn't finished. Check the WEB_APP_URL line and publish a New version."
+        : state === 'behind'
+        ? 'Connected, but this script is out of date. Copy a new script from step 2, add your WEB_APP_URL line, run setup and publish a New version (see Script updates below).'
+        : state === 'ahead'
+        ? 'Connected, but this script is newer than this app. Reload this page, or ask the site owner to update the app.'
+        : 'Connected. Your script address matches and it is up to date. Next, invite and test.';
     } catch {
       text = 'Could not connect. Check access is "Anyone", the address is correct, and you are online.';
     }

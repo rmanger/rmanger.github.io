@@ -93,6 +93,10 @@ function formatPrices_(sheet) {
     .setNumberFormat(SETTINGS.UNIT === 'tokens' ? 'General' : '$0.00');
 }
 
+// Raise this whenever a script change means phones need the new script. The app
+// compares it with the version in app/group.js and tells people if it's behind.
+const SCRIPT_VERSION = 1;
+
 function doPost(e) {
   try {
     return reply_(handle_(JSON.parse(e.postData.contents)));
@@ -110,7 +114,7 @@ function reply_(data) {
 function handle_(body) {
   // Lets the setup page check the deployment. Reveals nothing private.
   if (body.ping === true) {
-    return { status: 'ping', webAppId: deploymentId_(SETTINGS.WEB_APP_URL) };
+    return { status: 'ping', webAppId: deploymentId_(SETTINGS.WEB_APP_URL), version: SCRIPT_VERSION };
   }
   const email = body.idToken ? verifyGoogle_(body.idToken) : readSession_(body.session);
   if (!email) return { status: 'signin' };
@@ -121,7 +125,8 @@ function handle_(body) {
   // Checked on every call, so removing someone in Sheets takes effect at once.
   if (!hasAccess_(sheet, email)) {
     const request = body.request === true ? requestAccess_(sheet, email) : 'none';
-    return { status: 'pending', email: email, session: session, request: request };
+    return { status: 'pending', email: email, session: session, request: request,
+      version: SCRIPT_VERSION };
   }
   PropertiesService.getScriptProperties().deleteProperty('req:' + email);
 
@@ -141,7 +146,7 @@ function handle_(body) {
   }
   // "canEdit" tells the app this script can record edits to earlier orders.
   const result = { email: email, session: session, accepted: saved.accepted,
-    gone: saved.gone, canEdit: true, salesError: salesError };
+    gone: saved.gone, canEdit: true, salesError: salesError, version: SCRIPT_VERSION };
   try {
     const prices = readPrices_(sheet);
     // Adds the "sold" formula to any newly added items.

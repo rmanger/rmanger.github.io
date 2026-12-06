@@ -62,6 +62,23 @@
   const linkState = () => load(LINK_KEY) || {};
   const setLink = (changes) => save(LINK_KEY, { ...linkState(), ...changes });
 
+  // Whether the group's script matches this app. Seen on every reply that
+  // carries it, so a new group is checked the first time the phone reaches it,
+  // even before the volunteer has been given access.
+  function renderScriptNote() {
+    const el = $('script-note');
+    const state = group ? StallGroup.scriptStatus(linkState().version) : 'current';
+    el.hidden = state === 'current' || linkState().version === undefined;
+    if (el.hidden) return;
+    if (state === 'behind') {
+      const link = element('a', '', 'Script updates');
+      link.href = 'setup.html#script-updates';
+      el.replaceChildren("This group's script is out of date, so some features may not work. Ask your organiser to update it (see ", link, ' on the setup page).');
+    } else {
+      el.textContent = 'A newer version of Stall Tally is available. Tap Refresh, then close and reopen the app.';
+    }
+  }
+
   const clock = (time) => new Date(time).toDateString() === new Date().toDateString()
     ? new Date(time).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })
     : when(time);
@@ -460,6 +477,7 @@
     }
     renderSending();
     renderReady();
+    renderScriptNote();
     renderProtection();
     const counted = count === 1 ? '1 item' : `${count} items`;
     const order = editing && findPast(editing.id);
@@ -646,6 +664,15 @@
           !!(orders.length || edits.length) && !data.accepted?.length && !data.gone?.length),
         ...(data.accepted?.length ? { sent: Date.now() } : {})
       });
+      // Is the group's script the one this app expects? Scripts from before
+      // versions existed send none.
+      if (['ok', 'error', 'pending'].includes(data.status)) {
+        setLink({ version: Number.isInteger(data.version) ? data.version : 0 });
+        // A script newer than this app means the app is behind: look for an update.
+        if (StallGroup.scriptStatus(data.version) === 'ahead') {
+          navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+        }
+      }
       // Clear confirmed sales first, whatever happens to the rest of the reply.
       const gone = data.gone || [];
       if (data.accepted?.length || gone.length) {
@@ -727,6 +754,7 @@
       $('refresh').disabled = false;
       renderSending(); // quiet checks may not redraw the whole screen
       renderReady();
+      renderScriptNote();
       if (notice) showStatus(notice, true); // last, so nothing replaces it
       if (sendMore) setTimeout(() => sync(), 0);
     }

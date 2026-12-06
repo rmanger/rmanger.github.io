@@ -151,6 +151,9 @@ handling changes.
 - Other apps on your domain must not clear caches or storage they don't own.
 - Keep `apps-script/Code.gs` blank. The setup page fills in each group's copy
   in their browser.
+- When a script change matters to phones, raise `SCRIPT_VERSION` in
+  `apps-script/Code.gs` and in `app/group.js` together. Phones then tell people
+  whose group script is behind, and the setup page's connection check does too.
 - When you change a file the app saves for offline use, raise the version number
   in `app/sw.js`. Add any new file to the list there.
 

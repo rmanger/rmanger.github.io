@@ -103,7 +103,9 @@ The `Dashboard` tab in your sheet shows total sales, items sold and orders
 finished, with charts of the total over time and each item's quantity and sales.
 It follows the `Sales` tab, so it doesn't include sales still waiting on phones.
 Anyone the sheet is shared with can see it. If your script was set up before the
-dashboard was added, update it (see **Script updates** on the setup page).
+dashboard was added, update it (see **Script updates** on the setup page). The app tells
+volunteers when a group's script is out of date, and the setup page's connection check
+tells organisers.
 
 The [setup page](https://rmanger.github.io/stall-tally/app/setup.html) also
 covers approving and removing volunteers, sales records, starting a new event
