@@ -87,6 +87,10 @@ footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-sh
   padding: calc(8px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
 #past > * { max-width: 568px; margin-left: auto; margin-right: auto; }
 body.past-open { overflow: hidden; }
+#share { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: #fff; padding: 16px; text-align: center; }
+#share[hidden] { display: none; }
+#share-qr svg { width: min(320px, 100%, 45vh); height: auto; }
+#share-address { font-size: .75rem; overflow-wrap: anywhere; color: #4b5563; }
 .past-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .past-top h2 { font-size: 1.25rem; }
 .past-top .primary { margin: 0; padding: 12px 18px; }

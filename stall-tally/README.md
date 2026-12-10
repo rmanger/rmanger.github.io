@@ -34,12 +34,12 @@ Using a Google account **only for the stall**, with no other files or personal
 email, limits what could be affected.
 
 Read the shared app's
-[Privacy Policy](https://rmanger.github.io/stall-tally/app/privacy.html) and
-[Terms of Service](https://rmanger.github.io/stall-tally/app/terms.html).
+[Privacy Policy](https://robmanger.au/stall-tally/app/privacy.html) and
+[Terms of Service](https://robmanger.au/stall-tally/app/terms.html).
 
 ## Set up your group
 
-**Start here: https://rmanger.github.io/stall-tally/app/setup.html**
+**Start here: https://robmanger.au/stall-tally/app/setup.html**
 
 The setup page builds your script and walks you through each step. You need a
 computer and a Google account. A personal Gmail account is likely simplest, as
@@ -108,7 +108,7 @@ dashboard was added, update it (see **Script updates** on the setup page). The a
 volunteers when a group's script is out of date, and the setup page's connection check
 tells organisers.
 
-The [setup page](https://rmanger.github.io/stall-tally/app/setup.html) also
+The [setup page](https://robmanger.au/stall-tally/app/setup.html) also
 covers approving and removing volunteers, sales records, starting a new event
 and fixing problems.
 

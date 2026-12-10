@@ -120,20 +120,20 @@ Moving or renaming the `stall-tally` folder makes phones start fresh.
 
 ## Maintaining a shared app
 This section is for a host whose app other groups use, including the owner of
-https://rmanger.github.io.
+https://robmanger.au.
 
 **One-off:** complete steps 2 to 4 above with your own address. For
-rmanger.github.io, both values in `app/config.js` are already filled in. Then
+robmanger.au, both values in `app/config.js` are already filled in. Then
 set up your own group on the setup page and do all the phone tests before
 inviting others. To use these files for another shared site, also change the
 links in `README.md` and `app/setup.html`.
 
 **Legal pages and Google branding:** in Google Auth Platform > **Branding**, set:
 
-- Home page: https://rmanger.github.io/stall-tally/app/
-- Privacy policy: https://rmanger.github.io/stall-tally/app/privacy.html
-- Terms of service: https://rmanger.github.io/stall-tally/app/terms.html
-- Authorised domain: `rmanger.github.io`
+- Home page: https://robmanger.au/stall-tally/app/
+- Privacy policy: https://robmanger.au/stall-tally/app/privacy.html
+- Terms of service: https://robmanger.au/stall-tally/app/terms.html
+- Authorised domain: `robmanger.au`
 
 Update both legal pages, and their effective dates, whenever the app's data
 handling changes.

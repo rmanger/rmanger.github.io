@@ -146,7 +146,7 @@
   const cogMenu = $('cog-menu'), cogButton = $('cog-button');
   // The line only separates the group items above it from the links below.
   function renderMenuLine() {
-    $('menu-line').hidden = ['protection', 'signout', 'copy-link', 'change-group'].every((id) => $(id).hidden);
+    $('menu-line').hidden = ['protection', 'signout', 'copy-link', 'show-qr', 'change-group'].every((id) => $(id).hidden);
   }
   function setMenu(open) {
     cogMenu.hidden = !open;
@@ -543,6 +543,7 @@
       : 'Only sign in if your group link came from your stall organiser. Use the Google account they should share the price sheet with.';
     $('google-button').hidden = !signedOut;
     $('copy-link').hidden = !group;
+    $('show-qr').hidden = !group;
     $('change-group').hidden = !group;
     if (!group || choosing) $('auth').hidden = true;
     $('signout').hidden = !auth?.email;
@@ -637,6 +638,24 @@
     field.focus();
     field.select();
   };
+  // A QR code of the group link, for someone beside you to scan.
+  function showShare(open) {
+    $('share').hidden = !open;
+    document.body.classList.toggle('past-open', open);
+    if (!open) return;
+    const link = StallGroup.link(group);
+    const qr = qrcode(0, 'M');
+    qr.addData(link);
+    qr.make();
+    $('share-qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 16, scalable: true });
+    $('share-address').textContent = link;
+    $('share-close').focus();
+  }
+  $('show-qr').onclick = () => showShare(true);
+  $('share-close').onclick = () => showShare(false);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('share').hidden) showShare(false);
+  });
   window.addEventListener('hashchange', readLink);
 
   // manual: Refresh or sign-in tapped. Otherwise it's a quiet background check.

@@ -33,6 +33,7 @@
       <p id="protection" hidden></p>
       <button type="button" id="signout" class="menu-item" hidden><span id="email"></span><small>Switch account</small></button>
       <button type="button" id="copy-link" class="menu-item" hidden>Copy group link</button>
+      <button type="button" id="show-qr" class="menu-item" hidden>Show QR code to share</button>
       <button type="button" id="change-group" class="menu-item" hidden>Change group</button>
       <hr id="menu-line">
       <a class="menu-item" href="about.html">About</a>
@@ -88,8 +89,16 @@
     <p id="past-empty" hidden>No previous orders yet.</p>
     <ul id="past-list"></ul>
   </section>
+  <section id="share" role="dialog" aria-modal="true" aria-labelledby="share-title" hidden>
+    <h2 id="share-title">Share this group</h2>
+    <p>Someone else can scan this with their phone's camera to open the app for this group.</p>
+    <div id="share-qr"></div>
+    <p id="share-address"></p>
+    <button type="button" id="share-close" class="primary">Close</button>
+  </section>
   <script src="config.js"></script>
   <script src="group.js"></script>
+  <script src="qrcode.js"></script>
   <script src="app.js"></script>
   <script src="install.js"></script>
 </body>
