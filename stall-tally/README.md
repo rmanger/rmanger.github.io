@@ -56,9 +56,11 @@ accounts managed by an organisation may block the access the app needs.
    **Anyone**. The script only gives prices to you and people your sheet is
    shared with.
 5. **Connect:** paste the `/exec` address into the setup page. Add the line it
-   gives you to your script, publish a **New version**, and check the
+   gives you to your script, run `setup` again (this adds a `Group link` tab
+   with a QR code of your link), publish a **New version**, and check the
    connection.
-6. **Share:** copy your group's link and print your QR poster.
+6. **Share:** copy your group's link and print your QR poster, or show the
+   QR code on your sheet's `Group link` tab.
 7. **Test:** do the phone tests on the setup page before inviting volunteers.
 
 Your prices go on the `Prices` tab, one item per row, in dollars or whole
@@ -70,6 +72,7 @@ Use the link or QR code **from your own stall organiser**, and do this before th
 day.
 - **Android:** open it in Chrome, then **Install app** (or ⋮ > Add to Home
   screen).
+- **Scan a code:** if someone shows you the QR code, scan it with your camera.
 - **iPhone:** open it in Safari, tap the cog icon at the top right and choose
   **Copy group link**, then Share >
   **Add to Home Screen**. Open the new icon, paste the link and tap Connect.
@@ -98,6 +101,14 @@ under the heading.
   the sheet, and **No connection** if the phone is offline or its last try
   failed. It also asks the browser not to clear saved data by itself. The
   browser may refuse, and some ask you first.
+
+## Group link tab
+The `Group link` tab in your sheet shows your group's link as a QR code, so you can
+share it on the day from your phone or screen without printing a poster. Volunteers
+scan it with their camera. The code is drawn in the sheet itself, so the link isn't
+sent to any other service. The app's menu also has **Show QR code to share**. Anyone
+who opens the link still has to sign in, and only people the sheet is shared with
+can see prices. It is made when you run `setup` after adding `WEB_APP_URL`.
 
 ## Sales dashboard
 The `Dashboard` tab in your sheet shows total sales, items sold and orders

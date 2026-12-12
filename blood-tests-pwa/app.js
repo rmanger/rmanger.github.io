@@ -1,6 +1,6 @@
 /* global d3 */
 const state = { data: null, total: 0, cats: new Set(), view: 'combined', range: 'all', onlyFlagged: false, onlyCurrent: false, q: '', hidden: new Set() };
-const fmtDate = d3.timeFormat('%d %b %Y');
+const fmtDate = d3.utcFormat('%d %b %Y'); // results are stored as UTC midnight, so always format as UTC (avoids off-by-one days in other time zones)
 const $ = (s) => document.querySelector(s);
 const tip = $('#tip');
 const TOUCH = matchMedia('(hover: none)').matches;
@@ -92,7 +92,7 @@ function drawChart(el, items, mode, onHover) {
     t1 = Math.max(Date.now(), ...state.data.categories.flatMap((c) => c.markers.flatMap((m) => m.points.map((p) => p.t))));
     pad = (t1 - t0) * 0.03;
   }
-  const x = d3.scaleTime([t0 - pad, t1 + pad], [0, iw]);
+  const x = d3.scaleUtc([t0 - pad, t1 + pad], [0, iw]);
 
   let vals = items.flatMap((it) => it.pts.map(yOf)).filter((v) => v != null);
   if (mode === 'norm') vals.push(0, 1);
@@ -197,8 +197,8 @@ function visibleCategories() {
 function render() {
   const main = $('#main');
   main.innerHTML = '';
-  const cats = visibleCategories();
   if (!state.total) { main.appendChild(emptyState()); return; }
+  const cats = visibleCategories();
   if (!cats.length) { main.innerHTML = '<p class="empty">No markers match the current filters.</p>'; return; }
   for (const c of cats) {
     const sec = document.createElement('section');
@@ -298,7 +298,7 @@ function setPoint(m, iso, v) {
 }
 
 async function persist() {
-  const points = {};
+  const points = { ...(state.extra || {}) }; // keep results for markers this version does not know, so they are never lost
   for (const m of allMarkers()) if (m.points.length) points[m.name] = m.points.map((p) => [p.t, p.v]);
   return store.set(STORE_KEY, JSON.stringify({ v: 1, points }));
 }
@@ -307,6 +307,9 @@ async function loadData() {
   const data = JSON.parse(JSON.stringify(window.__CATALOG__));
   let saved = null;
   try { saved = JSON.parse((await store.get(STORE_KEY)) || 'null'); } catch { saved = null; }
+  const known = new Set(data.categories.flatMap((c) => c.markers.map((m) => m.name)));
+  state.extra = {};
+  if (saved && saved.points) for (const k of Object.keys(saved.points)) if (!known.has(k)) state.extra[k] = saved.points[k];
   for (const c of data.categories) for (const m of c.markers) {
     m.points = ((saved && saved.points && saved.points[m.name]) || []).map(([t, v]) => ({ t, v, q: null, raw: String(v) })).sort((a, b) => a.t - b.t);
   }
@@ -337,7 +340,7 @@ function emptyState() {
 
 // ---------- PDF import ----------
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmtISO = (iso) => fmtDate(new Date(iso + 'T00:00:00'));
+const fmtISO = (iso) => fmtDate(new Date(dateMs(iso)));
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 7000); }
 
 function importBody(r) {
@@ -358,6 +361,7 @@ function importBody(r) {
 
 async function planLocal(file) {
   if (!window.__lib || !window.__lib.parseLabReport) throw new Error('PDF import is not available.');
+  if (file.size > 25 * 1024 * 1024) throw new Error('This file is too large to be a lab report (over 25 MB).');
   const rep = await window.__lib.parseLabReport(await file.arrayBuffer());
   if (!rep.results.length) throw new Error('No dated results were found in this PDF. Is it a pathology report?');
   const markers = allMarkers(), headers = markers.map((m) => m.name), byName = new Map(markers.map((m) => [m.name, m]));

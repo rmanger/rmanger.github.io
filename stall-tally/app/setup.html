@@ -101,6 +101,9 @@
       <li>In your script, replace the <code>WEB_APP_URL</code> line with this one, then save:
         <br><code id="url-line"></code><br>
         <button type="button" id="copy-line">Copy line</button></li>
+      <li>Choose <code>setup</code> in the toolbar and click <b>Run</b> again. This adds a
+        <code>Group link</code> tab to your sheet with a QR code of your link, so you can show
+        it on your phone or screen on the day instead of printing it.</li>
       <li>Click <b>Deploy &gt; Manage deployments</b>, the pencil icon, Version:
         <b>New version</b>, then <b>Deploy</b>. The address stays the same.</li>
       <li>Check the connection:<br><button type="button" id="check">Check connection</button>
@@ -131,6 +134,8 @@
   <p>Use an iPhone and an Android phone if volunteers will use both.</p>
   <ol>
     <li>Install, connect and sign in from the home screen icon.</li>
+    <li>Open the <code>Group link</code> tab and scan its QR code with another phone's
+      camera. Check it opens the app for your group.</li>
     <li>With an account that doesn't have the sheet, check you get the request email.</li>
     <li>Share the sheet with it. Within about a minute the open app should show prices.</li>
     <li>Change a price on the <code>Prices</code> tab and tap Refresh.</li>
@@ -163,6 +168,10 @@
       tap <b>Previous orders</b>, then <b>Edit</b>. Change the items and tap <b>Save changes</b>.
       The app shows the difference in the total; collect or give back money or tokens
       separately. Removing every item cancels the order.</li>
+    <li><b>Group link:</b> open the <code>Group link</code> tab on your phone or computer
+      and hold it up for volunteers to scan with their camera. They can also use the
+      app's menu: <b>Show QR code to share</b>. Anyone who opens the link still has to
+      sign in, and only people your sheet is shared with can see prices.</li>
     <li><b>Dashboard:</b> open the <code>Dashboard</code> tab to see total sales, items
       sold, orders finished and the time of the last sale or change. Charts show the total
       over time (by half hour) and each item's quantity and sales. It follows the
@@ -222,6 +231,10 @@
       deployment changes your group link.</li>
     <li><b>"Your order change isn't in the sheet yet":</b> your script is older than the app.
       Follow <b>Script updates</b> below. The change waits on the phone until then.</li>
+    <li><b>No <code>Group link</code> tab:</b> run <code>setup</code> again after you have
+      added <code>WEB_APP_URL</code> and published a new version. A script set up before this
+      tab was added needs updating, as below. If the log says your sheet has its own
+      <code>Group link</code> tab, rename that tab and run <code>setup</code> again.</li>
     <li><b>No <code>Dashboard</code> tab:</b> a script set up before the dashboard was added
       needs updating, as below. If the log says your sheet has its own
       <code>Dashboard</code> tab, rename that tab and run <code>setup</code> again.</li>

@@ -59,6 +59,7 @@ function toISO(t) {
   let [, d, mo, y] = m; d = +d; mo = +mo; y = +y;
   if (y < 100) y += 2000;
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  if (new Date(Date.UTC(y, mo - 1, d)).getUTCDate() !== d) return null; // rejects e.g. 31/02
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
@@ -84,6 +85,7 @@ async function extractLines(buf) {
     }
   }
   for (const l of lines) { l.tokens.sort((a, b) => a.x0 - b.x0); l.text = l.tokens.map((t) => t.t).join(' '); }
+  if (doc.destroy) await doc.destroy();
   return lines;
 }
 

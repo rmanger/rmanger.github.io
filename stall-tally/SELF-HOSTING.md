@@ -114,7 +114,11 @@ Updates are never automatic.
 4. If `Code.gs` changed: copy a new script from your setup page, add your
    `WEB_APP_URL` line, run `setup` and publish a **New version**.
 
-Moving or renaming the `stall-tally` folder makes phones start fresh.
+Moving or renaming the `stall-tally` folder, or changing your web address
+(including adding a custom domain), makes phones start fresh: volunteers sign in
+again. Update `appOrigin` in `config.js`, add the new address to your Google
+sign-in ID's authorised origins, and copy a new script from your setup page, as
+each group's `Group link` tab and poster use the old address until then.
 
 ---
 
@@ -172,14 +176,14 @@ handling changes.
 
 | File | Purpose |
 |---|---|
-| `app/index.html`, `app.js`, `styles.css` | The checkout, including previous orders |
+| `app/index.html`, `app.js`, `styles.css` | The checkout, including previous orders and the QR code to share |
 | `app/group.js` | Group links and the sign-in check value |
 | `app/install.js`, `sw.js`, `manifest.webmanifest`, icons | Installing and offline use |
 | `app/config.js` | The host's web address and Google client ID |
 | `app/setup.html`, `setup.js` | Group setup, which builds each group's script |
-| `app/poster.html`, `poster.js`, `qrcode.js` | The printable QR poster |
+| `app/poster.html`, `poster.js`, `qrcode.js` | The printable QR poster (`qrcode.js` also draws the QR code in the app) |
 | `app/about.html`, `privacy.html`, `terms.html` | About page and legal pages |
-| `apps-script/Code.gs` | Blank template for each group's script |
+| `apps-script/Code.gs` | Blank template for each group's script, including the small QR code encoder for the sheet's `Group link` tab |
 | `LICENSE`, `app/qrcode-LICENSE.txt` | MIT licences for this app and the QR library |
 
 `app/qrcode.js` is the MIT-licensed qrcode-generator library by Kazuhiko Arase.
